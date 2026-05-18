@@ -1,6 +1,6 @@
-#include "../header/map.h"
+#include "map.h"
 #include <string.h>
-
+#include <stdio.h>
 
 static int mapFindIndex(Map *m, const char *key) {
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
