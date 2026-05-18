@@ -1,132 +1,113 @@
 #include "../header/map.h"
 #include <string.h>
 
-Map createMap() {
-    Map m;
 
-    m.count = 0;
-    m.access_clock = 0;
-
+static int mapFindIndex(Map *m, const char *key) {
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-        m.entries[i].valid = 0;
+        if (m->entries[i].used && strcmp(m->entries[i].key, key) == 0) {
+            return i;
+        }
     }
-
-    return m;
+    return -1;
 }
 
-int cacheInsert(Map *map, const char *url, const char *content) {
-
+static int mapFindEmpty(Map *m) {
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (map->entries[i].valid &&
-            strcmp(map->entries[i].url, url) == 0) {
-
-            strcpy(map->entries[i].content, content);
-
-            map->access_clock++;
-            map->entries[i].access_order = map->access_clock;
-
-            return SUCCESS;
+        if (!m->entries[i].used) {
+            return i;
         }
     }
+    return -1;
+}
 
-    int idx = -1;
-
+void mapInit(Map *m) {
+    m->size           = 0;
+    m->insert_counter = 0;
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (!map->entries[i].valid) {
-            idx = i;
-            break;
-        }
+        m->entries[i].used  = 0;
+        m->entries[i].order = 0;
+        m->entries[i].key[0]   = '\0';
+        m->entries[i].value[0] = '\0';
     }
+}
 
+int mapPut(Map *m, const char *key, const char *value) {
+    int idx = mapFindIndex(m, key);
+    if (idx != -1) {
+        strncpy(m->entries[idx].value, value, MAX_CONTENT_LEN - 1);
+        m->entries[idx].value[MAX_CONTENT_LEN - 1] = '\0';
+        m->entries[idx].order = ++m->insert_counter;
+        return 1;
+    }
+    if (mapIsFull(m)) {
+        mapEvict(m);
+    }
+    idx = mapFindEmpty(m);
     if (idx == -1) {
-        idx = evictOne(map);
-    } else {
-        map->count++;
+        return 0;
     }
-
-    strcpy(map->entries[idx].url, url);
-    strcpy(map->entries[idx].content, content);
-
-    map->entries[idx].valid = 1;
-
-    map->access_clock++;
-    map->entries[idx].access_order = map->access_clock;
-
-    return SUCCESS;
+    strncpy(m->entries[idx].key, key, MAX_URL_LEN - 1);
+    strncpy(m->entries[idx].value, value, MAX_CONTENT_LEN - 1);
+    m->entries[idx].key[MAX_URL_LEN - 1] = '\0';
+    m->entries[idx].value[MAX_CONTENT_LEN - 1] = '\0';
+    m->entries[idx].used  = 1;
+    m->entries[idx].order = ++m->insert_counter;
+    m->size++;
+    return 1;
 }
 
-char *cacheGet(Map *map, const char *url) {
-
+void mapEvict(Map *m) {
+    int min_order = -1;
+    int min_index = -1;
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (map->entries[i].valid &&
-            strcmp(map->entries[i].url, url) == 0) {
-
-            map->access_clock++;
-            map->entries[i].access_order = map->access_clock;
-
-            return map->entries[i].content;
+        if (m->entries[i].used) {
+            if (min_order == -1 || m->entries[i].order < min_order) {
+                min_order = m->entries[i].order;
+                min_index = i;
+            }
         }
     }
-
-    return NULL;
-}
-
-int cacheDelete(Map *map, const char *url) {
-
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (map->entries[i].valid &&
-            strcmp(map->entries[i].url, url) == 0) {
-
-            map->entries[i].valid = 0;
-            map->count--;
-
-            return SUCCESS;
-        }
+    if (min_index != -1) {
+        m->entries[min_index].used  = 0;
+        m->entries[min_index].key[0]   = '\0';
+        m->entries[min_index].value[0] = '\0';
+        m->size--;
     }
-
-    return NOT_FOUND;
 }
 
-int isCached(Map *map, const char *url) {
 
-    return (cacheGet(map, url) != NULL);
-}
-
-int isMapFull(Map *map) {
-
-    return (map->count == CACHE_MAX_AMOUNT);
-}
-
-int evictOne(Map *map) {
-
-    int idx = -1;
-    int minAccess = 999999999;
-
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (map->entries[i].valid &&
-            map->entries[i].access_order < minAccess) {
-
-            minAccess = map->entries[i].access_order;
-            idx = i;
-        }
+char *mapGet(Map *m, const char *key) {
+    int idx = mapFindIndex(m, key);
+    if (idx == -1) {
+        return NULL;
     }
-
-    map->entries[idx].valid = 0;
-
-    return idx;
+    return m->entries[idx].value;
 }
 
-void clearMap(Map *map) {
-
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-        map->entries[i].valid = 0;
+int mapRemove(Map *m, const char *key) {
+    int idx = mapFindIndex(m, key);
+    if (idx == -1) {
+        return 0;
     }
+    m->entries[idx].used     = 0;
+    m->entries[idx].key[0]   = '\0';
+    m->entries[idx].value[0] = '\0';
+    m->size--;
+    return 1;
+}
 
-    map->count = 0;
-    map->access_clock = 0;
+int mapContains(Map *m, const char *key) {
+    return mapFindIndex(m, key) != -1;
+}
+
+int mapSize(Map *m) {
+    return m->size;
+}
+
+int mapIsFull(Map *m) {
+    return m->size >= CACHE_MAX_AMOUNT;
+}
+
+int mapIsEmpty(Map *m) {
+    return m->size == 0;
 }

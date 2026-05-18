@@ -1,4 +1,4 @@
-#include "set.h"
+#include "../header/set.h"
 #include <string.h>
 
 void setInit(Set *s) {
