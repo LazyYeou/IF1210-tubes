@@ -32,7 +32,7 @@ int setAdd(Set *s, WebPage page);
  * @param id 
  * @return pointer ke WebPage jika ditemukan, NULL jika tidak ditemukan.
  */
-WebPage* setFind(Set *s, int id);
+WebPage* setFind(Set *s, const char *url);
 
 /**
  * @brief Menghapus WebPage dari set berdasarkan URL.
@@ -84,5 +84,9 @@ int setIsFull(Set *s);
  * @return 1 jika kosong, 0 jika ada WebPage di dalamnya.
  */
 int setIsEmpty(Set *s);
+
+int LCG();
+int getLCGRange(int range);
+void webPageLCG(Set *S);
  
 #endif
