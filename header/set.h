@@ -5,8 +5,8 @@
 #include "config.h"
 
 typedef struct {
-    WebPage pages[MAX_WEB_PAGES];
-    int count;
+    WebPage data[MAX_WEB_PAGES];
+    int size;
 } Set;
 
 /**
