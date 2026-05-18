@@ -32,7 +32,7 @@ int setAdd(Set *s, WebPage page);
  * @param id 
  * @return pointer ke WebPage jika ditemukan, NULL jika tidak ditemukan.
  */
-WebPage* setFind(Set *s, int id);
+WebPage* setFind(Set *s, const char *url);
 
 /**
  * @brief Menghapus WebPage dari set berdasarkan URL.
