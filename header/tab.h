@@ -1,19 +1,20 @@
 #ifndef TAB_H
 #define TAB_H
 
-#include "stack.h"
+#include "../header/stack.h"
+#include "config.h"
 
 /*
  * Struct: Tab
- * Satu tab browser dengan riwayat navigasi sendiri
  */
 typedef struct {
-    char  name[MAX_TAB_NAME_LEN];   /* "TAB1", "TAB2", dst */
-    Stack backStack;                /* riwayat halaman sebelumnya */
-    Stack forwardStack;             /* riwayat forward setelah back */
-    char  currentUrl[MAX_URL_LEN];  /* URL yang sedang dibuka, "" jika belum ada */
-    int   hasPage;                  /* 1 jika sedang membuka halaman */
+    char name[MAX_TAB_NAME_LEN];
+    Stack backStack;
+    Stack forwardStack;
+    char url[MAX_URL_LEN];
+    int isOpenPage;
 } Tab;
+
 
 /* --- Operasi Tab --- */
 
@@ -22,7 +23,7 @@ typedef struct {
  * Input  : nama tab (misal "TAB1")
  * Output : Tab baru dengan kedua stack kosong
  */
-Tab createTab(const char *name);
+Tab tabCreate(const char *name);
 
 /*
  * tabOpenPage
