@@ -20,3 +20,13 @@ const char *tabBackward(Tab *tab){
     pushStack(&tab->forwardStack, &tab->url);
     popStack(&tab->backStack, &tab->url)
 }
+
+const char *tabForward(Tab *tab){
+    if(isStackEmpty(&tab->forwardStack)){
+        printf("TIDAK BISA FORWARD\n");
+        return "";
+    }
+
+    pushStack(&tab->backStack, &tab->url );
+    popStack(&tab->forwardStack, &tab->url);
+}
