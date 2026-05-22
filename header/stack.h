@@ -2,17 +2,16 @@
 #define STACK_H
 
 #include "config.h"
+#include "types.h"
 
 /**
  * @brief Membentuk struct Stack untuk menyimpan riwayat navigasi (back/forward) dalam satu tab
  * 
  */
 typedef struct {
-    char items[MAX_HISTORY_PER_TAB][MAX_URL_LEN];
+    WebPage pages[MAX_WEB_PAGES];
     int  top;  
-    int size;
 } Stack;
-
 
 /**
  * @brief Inisialisasi Stack kosong, top = -1 dan size = 0
@@ -60,7 +59,7 @@ int pushStack(Stack *stack, const char *url);
  * @param stack pointer ke Stack yang akan dikosongkan
  * @return int 1 jika berhasil, 0 jika stack kosong
  */
-int popStack(Stack *stack);
+int popStack(Stack *stack, char *url);
 
 /**
  * @brief Mengambil address URL paling atas dari stack tanpa mengubah stack
