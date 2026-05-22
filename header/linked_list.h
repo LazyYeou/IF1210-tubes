@@ -10,6 +10,7 @@
 typedef struct TabNode TabNode;
 
 struct TabNode{
+    Tab tab;
     TabNode *next;
     TabNode *prev;
     int size;

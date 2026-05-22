@@ -35,34 +35,22 @@ Tab tabCreate(const char *name);
 void tabOpenPage(Tab *tab, const char *url);
 
 /*
- * tabGoBack
+ * tabBackward
  * Input  : tab*, buffer output untuk URL tujuan
  * Output : SUCCESS / FAILURE (jika backStack kosong)
  * Efek   : push currentUrl ke forwardStack,
  *          pop dari backStack → currentUrl baru
  */
-int tabGoBack(Tab *tab, char *outUrl);
+int tabBackward(Tab *tab);
 
 /*
- * tabGoForward
+ * tabForward
  * Input  : tab*, buffer output untuk URL tujuan
  * Output : SUCCESS / FAILURE (jika forwardStack kosong)
  * Efek   : push currentUrl ke backStack,
  *          pop dari forwardStack → currentUrl baru
  */
-int tabGoForward(Tab *tab, char *outUrl);
-
-/*
- * tabCanGoBack
- * Output : 1 jika backStack tidak kosong
- */
-int tabCanGoBack(Tab *tab);
-
-/*
- * tabCanGoForward
- * Output : 1 jika forwardStack tidak kosong
- */
-int tabCanGoForward(Tab *tab);
+int tabForward(Tab *tab);
 
 /*
  * tabGetHistorySize

@@ -14,7 +14,7 @@ void tabListInit(TabList *list){
 int tabListAppend(TabList *list, TabNode *node){
     if (list->size == TABS_MAX_AMOUNT){
         printf("TIDAK BISA MENAMBAHKAN, JUMLAH TAB SUDAH MAX");
-        return 0;
+        return FAILURE;
     }
 
     node->prev = NULL;
@@ -31,16 +31,16 @@ int tabListAppend(TabList *list, TabNode *node){
         list->tail = node;
     }
     list->size++;
-    return 1;
+    return SUCCESS;
 }
 
 int tabListRemoveCurrent(TabList *list){
     if (list->size == 1){
         printf("JUMLAH TAB 1 TIDAK BISA MENGHAPUS");
-        return 0;
+        return FAILURE;
     } else if (list->size <= 0) {
         printf("TIDAK ADA TAB YANG BISA DIHAPUS");
-        return 0;
+        return FAILURE;
     }
     
     TabNode *currentNode = list->current;
@@ -50,14 +50,12 @@ int tabListRemoveCurrent(TabList *list){
         list->head->prev = NULL;
         currentNode->next = NULL;
         currentNode->prev = NULL;
-        free(currentNode);
     } else if(currentNode == list->tail){
         list->current = currentNode->prev;
         list->tail = currentNode->prev;
         list->tail->next = NULL;
         currentNode->next = NULL;
         currentNode->prev = NULL;
-        free(currentNode);
     } else {
         list->current = currentNode->next;
         currentNode->prev->next = currentNode->next;
@@ -65,35 +63,35 @@ int tabListRemoveCurrent(TabList *list){
         free(currentNode);
     }
     list->size--;
-    return 1;
+    return SUCCESS;
 }
 
 int tabListNext(TabList *list, int steps){
     if(list->size == 0){
-        return 0;
+        return FAILURE;
     }
     TabNode *currentNode = list->current;
     for (int i = 0; i < steps; i++){
         if (currentNode->next == NULL){
-            break;
+            return FAILURE;
         }
         currentNode = currentNode->next;
     }
     list->current = currentNode;
-    return 1;
+    return SUCCESS;
 }
 
 int tabListPrev(TabList *list, int steps){
     if(list->size == 0){
-        return 0;
+        return FAILURE;
     }
     TabNode *currentNode = list->current;
     for (int i = 0; i < steps; i++){
         if (currentNode->prev == NULL){
-            break;
+            return FAILURE;
         }
         currentNode = currentNode->prev;
     }
     list->current = currentNode;
-    return 1;
+    return SUCCESS;
 }

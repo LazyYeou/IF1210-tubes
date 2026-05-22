@@ -26,16 +26,17 @@ int pushStack(Stack *stack, const char *url){
     return 1;
 }
 
-int popStack(Stack *stack, const char *url){
+int popStack(Stack *stack, char *url){
     if(isStackEmpty(stack)){
         return 0;
     }
-    strcpy(&url, stack->pages[stack->top].url);
+    strcpy(url, stack->pages[stack->top].url);
     stack->top--;
     return 1;
 }
 
 const char *peekStack(Stack *stack){
+    if(isStackEmpty(stack)) return NULL;
     return stack->pages[stack->top].url;
 }
 
