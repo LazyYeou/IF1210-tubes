@@ -59,4 +59,5 @@ int tabForward(Tab *tab);
  */
 int tabGetHistorySize(Tab *tab);
 
+void getTabHistory(Tab *tab);
 #endif
