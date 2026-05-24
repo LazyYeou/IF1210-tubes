@@ -58,6 +58,7 @@ const char *peekStack(Stack *stack){
 
 void clearStack(Stack *stack){
     stack->top = -1;
+}
 
 void stackPurge(Stack *s, const char *url) {
     if (isStackEmpty(s)) return;
@@ -87,5 +88,4 @@ void stackPurgeEmpty(Stack *s) {
         }
     }
     s->top = write_idx - 1;
-}
 }
