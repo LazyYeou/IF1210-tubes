@@ -1,11 +1,10 @@
 #include "../header/download.h"
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
 
 static int calculate_ticks(const char *url) {
     int len = (int)strlen(url);
-    return (int)floor((double)len / 5.0) + 2;
+    return (len / 5.0) + 2;
 }
 
 static void get_download_filename(const char *url, char *out_filename, int out_size) {
