@@ -12,6 +12,7 @@
 #include "../header/page_management.h"
 #include "../header/input_validation.h"
 #include "../header/save.h"
+#include "../header/load.h"
 
 void initBrowserState(BrowserState *state) {
     state->db.data = NULL;
@@ -158,6 +159,7 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
             printf("prevtab           : Switch to the previous tab on the left\n");
             printf("checktab          : Show current tab list status and limits\n");
             printf("save <folder>/    : Save current state to folder\n");
+            printf("load <folder>/    : Load new data from folder\n");
             printf("exit              : Quit the simulator\n");
         }
         else if (strcmp(cmd, "lcg") == 0) {
@@ -250,9 +252,7 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
         }
         else if (strcmp(cmd, "save") == 0) {
             if (!arg) { printf("[ERROR] Usage: save <folder>/\n"); return; }
-            
             printf("Saving data into %s folder...\n", arg);
-
             if (folderExists(arg)) {
                 printf("WARNING: %s folder found, overwrite? (y/n) ", arg);
                 char confirm[10];
@@ -269,11 +269,16 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
                     return;
                 }
             }
-
-            if (saveState(arg, state)) {
-                printf("Data saved!\n");
+            if (saveState(arg, state)) printf("Data saved!\n");
+            else printf("[ERROR] System failure during save.\n");
+        }
+        else if (strcmp(cmd, "load") == 0) {
+            if (!arg) { printf("[ERROR] Usage: load <folder>/\n"); return; }
+            printf("Loading new data from %s folder...\n", arg);
+            if (loadFromFolder(arg, state) == SUCCESS) {
+                printf("New data loaded\n");
             } else {
-                printf("[ERROR] System failure during save.\n");
+                printf("Error: %s folder not found!\n", arg);
             }
         }
         else {
