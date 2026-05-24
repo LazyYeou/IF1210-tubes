@@ -84,5 +84,9 @@ int setIsFull(Set *s);
  * @return 1 jika kosong, 0 jika ada WebPage di dalamnya.
  */
 int setIsEmpty(Set *s);
+
+int LCG();
+int getLCGRange(int range);
+void webPageLCG(Set *S);
  
 #endif
