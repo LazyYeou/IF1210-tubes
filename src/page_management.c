@@ -15,10 +15,6 @@ static int get_next_id(Set *db) {
 }
 
 static void update_graph_edges(Set *db, Matrix *graph, int source_id, const char *content) {
-    for (int i = 0; i < graph->capacity; i++) {
-        matrixRemoveEdge(graph, source_id, i);
-    }
-
     char content_copy[MAX_CONTENT_LEN];
     strncpy(content_copy, content, MAX_CONTENT_LEN - 1);
     content_copy[MAX_CONTENT_LEN - 1] = '\0';
@@ -92,14 +88,23 @@ void edit_page(Set *db, Map *cache, Matrix *graph, const char *url) {
     input_content[strcspn(input_content, "\n")] = '\0';
 
     if (strcmp(input_content, ".") != 0) {
-        size_t len = strlen(input_content);
-        if (len > 0 && input_content[len - 1] == '.') {
-            input_content[len - 1] = '\0';
+        size_t old_len = strlen(page->content);
+        size_t new_len = strlen(input_content);
+        
+        // Bersihkan tanda titik di akhir jika ada (sesuai instruksi prompt user sebelumnya)
+        if (new_len > 0 && input_content[new_len - 1] == '.') {
+            input_content[new_len - 1] = '\0';
         }
-        strncpy(page->content, input_content, MAX_CONTENT_LEN - 1);
-        page->content[MAX_CONTENT_LEN - 1] = '\0';
+
+        // Gabungkan konten (tambahkan newline sebagai pemisah jika konten lama tidak kosong)
+        if (old_len > 0) {
+            strncat(page->content, "\n", MAX_CONTENT_LEN - old_len - 1);
+        }
+        strncat(page->content, input_content, MAX_CONTENT_LEN - strlen(page->content) - 1);
+        
+        // Update cache dengan konten yang sudah digabung
         if (mapContains(cache, url)) {
-            mapPut(cache, url, input_content);
+            mapPut(cache, url, page->content);
         }
         update_graph_edges(db, graph, page->id, page->content);
     }
@@ -129,7 +134,7 @@ void edit_page(Set *db, Map *cache, Matrix *graph, const char *url) {
     printf("Halaman %s berhasil diperbarui!\n", url);
 }
 
-void delete_page(Set *db, Map *cache, Matrix *graph, const char *url) {
+void delete_page(Set *db, Map *cache, Matrix *graph, TabList *tabs, const char *url) {
     WebPage *page = setFind(db, url);
     if (page == NULL) {
         printf("Tidak ada halaman dengan url %s!\n", url);
@@ -138,17 +143,47 @@ void delete_page(Set *db, Map *cache, Matrix *graph, const char *url) {
 
     int target_id = page->id;
 
+    // 1. Bersihkan Cache
     if (mapContains(cache, url)) {
         printf("[Status: Cache-Hit] URL ditemukan di cache dan telah dibersihkan.\n");
         mapRemove(cache, url);
-    } else {
-        printf("[Status: Cache-Miss] URL tidak ditemukan di cache.\n");
     }
 
+    // 2. Bersihkan Histori Tab (Handler Request User)
+    printf("Membersihkan riwayat jelajah di seluruh tab...\n");
+    TabNode *current_node = tabs->head;
+    while (current_node != NULL) {
+        Tab *t = &current_node->tab;
+        
+        // Bersihkan Back Stack
+        stackPurge(&t->backStack, url);
+        stackPurgeEmpty(&t->backStack);
+        
+        // Bersihkan Forward Stack
+        stackPurge(&t->forwardStack, url);
+        stackPurgeEmpty(&t->forwardStack);
+        
+        // Bersihkan URL aktif jika cocok
+        if (strcmp(t->url, url) == 0) {
+            t->url[0] = '\0';
+            t->isOpenPage = 0;
+            
+            // Shifting Active URL: Jika URL aktif dihapus, ambil halaman terakhir dari backStack
+            if (!isStackEmpty(&t->backStack)) {
+                popStack(&t->backStack, t->url);
+                t->isOpenPage = 1;
+            }
+        }
+
+        current_node = current_node->next;
+    }
+
+    // 3. Bersihkan Relasi Graf
     printf("Membersihkan relasi linked pages...\n");
     matrixRemoveNode(graph, target_id);
 
+    // 4. Hapus dari Database
     if (setRemove(db, url)) {
-        printf("Halaman %s berhasil dihapus!\n", url);
+        printf("Halaman %s berhasil dihapus dari sistem!\n", url);
     }
 }

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 #include "../header/f09_webgraph.h"
 
 void openLinked(int indeksLinked, Tab *currentTab, Map *cache, Set *db, Matrix *graph) {
@@ -37,7 +38,7 @@ void openLinked(int indeksLinked, Tab *currentTab, Map *cache, Set *db, Matrix *
 
     // membuka linked page dari page utama
     if (strlen(urlTarget) > 0) {
-        openPage(currentTab, urlTarget, cache, db, graph);
+        openPage(currentTab, urlTarget, cache, db, graph, true);
     } else {
         printf("ERROR: Halaman tidak memiliki tautan yang bisa dibuka pada indeks %d\n", indeksLinked);
     }

@@ -1,8 +1,9 @@
 #include <stdio.h>
+#include <stdbool.h>
 #include "../header/f03_openpage.h"
 #include "../header/matrix.h"
 
-void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matrix *graph) {
+void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matrix *graph, bool addToHistory) {
     int isFound = 0;
     int currentPageId = -1;
 
@@ -40,7 +41,9 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
 
     // Bagian yang mencetak linked pages
     if (isFound && currentPageId != -1) {
-        tabOpenPage(currentTab, urlTarget);
+        if (addToHistory) {
+            tabOpenPage(currentTab, urlTarget);
+        }
         
         printf("Linked Pages:\n");
         int nomorUrut = 1;
