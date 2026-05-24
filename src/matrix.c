@@ -1,4 +1,4 @@
-#include "matrix.h"
+#include "../header/matrix.h"
 #include <string.h>
 
 void matrixInit(Matrix *m) {
