@@ -3,16 +3,31 @@
 #include "../header/linked_list.h"
 #include "../header/config.h"
 
-
-void tabListInit(TabList *list){
+void tabListInit(TabList *list, int capacity){
     list->size = 0;
     list->current = NULL;
     list->head = NULL;
     list->tail = NULL;
+    list->capacity = capacity;
+}
+
+void tabListDeinit(TabList *list) {
+    TabNode *curr = list->head;
+    while (curr != NULL) {
+        TabNode *next = curr->next;
+        tabDeinit(&curr->tab);
+        free(curr);
+        curr = next;
+    }
+    list->head = NULL;
+    list->tail = NULL;
+    list->current = NULL;
+    list->size = 0;
+    list->capacity = 0;
 }
 
 int tabListAppend(TabList *list, TabNode *node){
-    if (list->size == TABS_MAX_AMOUNT){
+    if (list->size >= list->capacity){
         printf("TIDAK BISA MENAMBAHKAN, JUMLAH TAB SUDAH MAX");
         return FAILURE;
     }

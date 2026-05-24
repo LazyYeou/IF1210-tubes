@@ -24,9 +24,11 @@ typedef struct {
     TabNode *tail;
     TabNode *current;
     int size;
+    int capacity;
 } TabList;
 
-void tabListInit(TabList *list);
+void tabListInit(TabList *list, int capacity);
+void tabListDeinit(TabList *list);
 
 int tabListAppend(TabList *list, TabNode *node);
 
