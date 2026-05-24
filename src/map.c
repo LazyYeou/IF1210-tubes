@@ -2,13 +2,13 @@
 #include <string.h>
 #include <stdlib.h>
 
-// Function untuk generate hash dari key
+// Function untuk generate hash dari key menggunakan algoritma DJB2
 static unsigned int hash(Map *m, const char *key) {
-    unsigned int h = 0;
+    unsigned int h = 5381;
+    int c;
 
-    while (*key) {
-        h = (h * 31) + *key;
-        key++;
+    while ((c = *key++)) {
+        h = ((h << 5) + h) + c;
     }
 
     return h % m->capacity;
@@ -21,7 +21,6 @@ static int mapFindIndex(Map *m, const char *key) {
 
     idx = hash(m, key);
     start_idx = idx;
-
     // Linear probing
     while (m->entries[idx].used) {
 
@@ -29,16 +28,13 @@ static int mapFindIndex(Map *m, const char *key) {
         if (strcmp(m->entries[idx].key, key) == 0) {
             return idx;
         }
-
         // Geser ke index berikutnya
         idx = (idx + 1) % m->capacity;
-
         // Sudah muter satu tabel penuh
         if (idx == start_idx) {
             break;
         }
     }
-
     // Key tidak ditemukan
     return -1;
 }
