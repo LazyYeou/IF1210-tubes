@@ -4,12 +4,13 @@
 #include <stdbool.h>
 
 #include "../header/web_engine.h"
-#include "../header/parser.h"
-#include "../header/f03_openpage.h"
-#include "../header/f09_webgraph.h"
+#include "../header/file_parser.h"
+#include "../header/browser_nav.h"
+#include "../header/web_graph.h"
 #include "../header/download.h"
 #include "../header/search.h"
 #include "../header/page_management.h"
+#include "../header/input_validation.h"
 
 void initBrowserState(BrowserState *state) {
     state->db.data = NULL;
@@ -73,7 +74,7 @@ void printBanner() {
 void processCommand(BrowserState *state, char *cmd, char *arg) {
     Tab *activeTab = &state->tabs.current->tab;
 
-    // --- MODE A: SEDANG DI DALAM HALAMAN WEB ---
+    // mode in web page opened
     if (activeTab->isOpenPage) {
         if (strcmp(cmd, "home") == 0) {
             activeTab->isOpenPage = 0;
@@ -81,6 +82,10 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
             printBanner();
         }
         else if (strcmp(cmd, "back") == 0 || strcmp(cmd, "BACK") == 0) {
+            if (arg && !isValidNumber(arg)) {
+                printf("[ERROR] '%s' is not a valid number of steps.\n", arg);
+                return;
+            }
             int steps = (arg) ? atoi(arg) : 1;
             if (steps <= 0) steps = 1;
             int success_count = 0;
@@ -89,11 +94,14 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
                 else break;
             }
             if (success_count > 0) {
-                // Gunakan addToHistory = false agar tidak merusak stack
                 openPage(activeTab, activeTab->url, &state->cache, &state->db, &state->graph, false);
             }
         }
         else if (strcmp(cmd, "forward") == 0 || strcmp(cmd, "FORWARD") == 0) {
+            if (arg && !isValidNumber(arg)) {
+                printf("[ERROR] '%s' is not a valid number of steps.\n", arg);
+                return;
+            }
             int steps = (arg) ? atoi(arg) : 1;
             if (steps <= 0) steps = 1;
             int success_count = 0;
@@ -102,12 +110,15 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
                 else break;
             }
             if (success_count > 0) {
-                // Gunakan addToHistory = false agar tidak merusak stack
                 openPage(activeTab, activeTab->url, &state->cache, &state->db, &state->graph, false);
             }
         }
         else if (strcmp(cmd, "openlinked") == 0) {
             if (!arg) { printf("[ERROR] Usage: openlinked <idx>\n"); return; }
+            if (!isValidNumber(arg)) {
+                printf("[ERROR] '%s' is not a valid link index.\n", arg);
+                return;
+            }
             int idx = atoi(arg);
             openLinked(idx, activeTab, &state->cache, &state->db, &state->graph);
         }
@@ -128,7 +139,7 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
             printf("[ERROR] Command '%s' is not available while viewing a page. Type 'home' first.\n", cmd);
         }
     }
-    // --- MODE B: MENU UTAMA (HOME) ---
+    // main menu
     else {
         if (strcmp(cmd, "help") == 0) {
             printf("\n--- MAIN MENU COMMANDS ---\n");
@@ -157,9 +168,11 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
         }
         else if (strcmp(cmd, "open") == 0) {
             if (!arg) { printf("[ERROR] Usage: open <url>\n"); return; }
+            if (!isValidUrl(arg)) {
+                printf("[ERROR] '%s' is not a valid URL format (e.g., example.com).\n", arg);
+                return;
+            }
             
-            // Fix: Jika sedang di tengah histori, pindah ke paling ujung sebelum membuka
-            // agar forward history tidak terhapus (selalu append ke akhir).
             while (!isStackEmpty(&activeTab->forwardStack)) {
                 tabForward(activeTab);
             }
@@ -172,6 +185,10 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
         }
         else if (strcmp(cmd, "download") == 0) {
             if (!arg) { printf("[ERROR] Usage: download <url>\n"); return; }
+            if (!isValidUrl(arg)) {
+                printf("[ERROR] '%s' is not a valid URL format.\n", arg);
+                return;
+            }
             download_add(&state->downloadQueue, &state->db, arg);
         }
         else if (strcmp(cmd, "tick") == 0) {
@@ -179,26 +196,42 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
         }
         else if (strcmp(cmd, "add_page") == 0) {
             if (!arg) { printf("[ERROR] Usage: add_page <url>\n"); return; }
+            if (!isValidUrl(arg)) {
+                printf("[ERROR] '%s' is not a valid URL format.\n", arg);
+                return;
+            }
             add_page(&state->db, &state->graph, arg);
         }
         else if (strcmp(cmd, "edit_page") == 0) {
             if (!arg) { printf("[ERROR] Usage: edit_page <url>\n"); return; }
+            if (!isValidUrl(arg)) {
+                printf("[ERROR] '%s' is not a valid URL format.\n", arg);
+                return;
+            }
             edit_page(&state->db, &state->cache, &state->graph, arg);
         }
         else if (strcmp(cmd, "delete_page") == 0) {
             if (!arg) { printf("[ERROR] Usage: delete_page <url>\n"); return; }
+            if (!isValidUrl(arg)) {
+                printf("[ERROR] '%s' is not a valid URL format.\n", arg);
+                return;
+            }
             delete_page(&state->db, &state->cache, &state->graph, &state->tabs, arg);
         }
         else if (strcmp(cmd, "newtab") == 0) {
-            state->tabCounter++;
-            char newTabName[16];
-            snprintf(newTabName, sizeof(newTabName), "TAB_%d", state->tabCounter);
-            TabNode *newNode = (TabNode*) malloc(sizeof(TabNode));
-            newNode->tab = tabCreate(newTabName, MAX_HISTORY_PER_TAB);
-            if (tabListAppend(&state->tabs, newNode) == SUCCESS) {
-                printf("[SUCCESS] Tab '%s' created.\n", newTabName);
-                while (state->tabs.current->next != NULL) tabListNext(&state->tabs, 1);
-            } else free(newNode);
+            if (state->tabs.size >= state->tabs.capacity) {
+                printf("[ERROR] Failed! Active tabs limit reached (%d)\n", state->tabs.capacity);
+            } else {
+                state->tabCounter++;
+                char newTabName[16];
+                snprintf(newTabName, sizeof(newTabName), "TAB%d", state->tabCounter);
+                TabNode *newNode = (TabNode*) malloc(sizeof(TabNode));
+                newNode->tab = tabCreate(newTabName, MAX_HISTORY_PER_TAB);
+                if (tabListAppend(&state->tabs, newNode) == SUCCESS) {
+                    printf("[SUCCESS] Tab '%s' created.\n", newTabName);
+                    while (state->tabs.current->next != NULL) tabListNext(&state->tabs, 1);
+                } else free(newNode);
+            }
         }
         else if (strcmp(cmd, "nexttab") == 0) {
             if (tabListNext(&state->tabs, 1) == SUCCESS) printf("[SYSTEM] Switched to the next tab.\n");
