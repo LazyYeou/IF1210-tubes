@@ -23,4 +23,10 @@ typedef struct {
     int target_id;
 } LinkedPage;
 
+typedef struct {
+    char url[MAX_URL_LEN];
+    int total_ticks;
+    int remaining_ticks;
+} DownloadItem;
+
 #endif
