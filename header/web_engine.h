@@ -5,7 +5,7 @@
 #include "set.h"
 #include "matrix.h"
 #include "map.h"
-#include "linked_list.h"
+#include "tab_list.h"
 #include "queue.h"
 
 // wrapper untuk menyimpan semua state browser

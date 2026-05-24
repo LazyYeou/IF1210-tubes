@@ -1,9 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../header/parser.h"
+#include "../header/file_parser.h"
 #include "../header/config.h"
-#include "../header/simulator.h"
+#include "../header/web_engine.h"
+#include "../header/input_validation.h"
 
 // \n helper
 void replace_newline_literal(char *str) {
@@ -47,7 +48,6 @@ int parseWebPages(const char *filename, Set *db) {
         *first_comma = '\0';
         page.id = atoi(line);
 
-
         char *url_start = strchr(first_comma + 1, '\"');
         if (!url_start) continue;
         char *url_end = strchr(url_start + 1, '\"');
@@ -57,6 +57,12 @@ int parseWebPages(const char *filename, Set *db) {
         if (url_len >= MAX_URL_LEN) url_len = MAX_URL_LEN - 1;
         strncpy(page.url, url_start + 1, url_len);
         page.url[url_len] = '\0';
+
+        // Validasi URL dari file
+        if (!isValidUrl(page.url)) {
+            printf("[WARNING] URL format invalid in CSV, skipping: %s\n", page.url);
+            continue;
+        }
 
         char *content_comma = strchr(url_end + 1, ',');
         if (!content_comma) continue;
@@ -72,7 +78,6 @@ int parseWebPages(const char *filename, Set *db) {
         page.content[content_len] = '\0';
 
         replace_newline_literal(page.content);
-
         setAdd(db, page);
     }
 
@@ -146,16 +151,19 @@ int parseConfig(const char *filename, struct BrowserState *state) {
             break;
         }
         
-
         TabNode *newNode = (TabNode*) malloc(sizeof(TabNode));
         newNode->tab = tabCreate(tabName, MAX_HISTORY_PER_TAB);
-
         char tempForwardUrls[MAX_WEB_PAGES][MAX_URL_LEN];
         int tempForwardCount = 0;
 
         for (int j = 1; j <= history_count; j++) {
             char url[MAX_URL_LEN];
             if (fscanf(file, "%s", url) != 1) break;
+
+            if (!isValidUrl(url)) {
+                printf("[WARNING] Invalid history URL skipping: %s\n", url);
+                continue;
+            }
 
             if (j < current_idx) {
                 pushStack(&newNode->tab.backStack, url);
@@ -171,11 +179,10 @@ int parseConfig(const char *filename, struct BrowserState *state) {
                 tempForwardCount++;
             }
         }
-        
+    
         for (int j = tempForwardCount - 1; j >= 0; j--) {
             pushStack(&newNode->tab.forwardStack, tempForwardUrls[j]);
-        }
-        
+        }    
         tabListAppend(&state->tabs, newNode);
     }
 

@@ -1,13 +1,12 @@
 #include <stdio.h>
 #include <stdbool.h>
-#include "../header/f03_openpage.h"
+#include "../header/browser_nav.h"
 #include "../header/matrix.h"
 
 void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matrix *graph, bool addToHistory) {
     int isFound = 0;
     int currentPageId = -1;
 
-    // sementara dipake karena belum ada kode di main.c nya
     printf("\n>>> open %s\n", urlTarget);
 
     // Pengecekan di cache
@@ -22,7 +21,7 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
             currentPageId = page->id;
         }
     }
-    // pengecekan di set ketika di cache ga ada
+
     else if (setContains(db, urlTarget)) {
         printf("[Status: Cache-Miss] Mengambil data dari database...\n\n");
         WebPage *page = setFind(db, urlTarget);
@@ -33,13 +32,11 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
             mapPut(cache, urlTarget, page->content);
         }
     }
-    // ketika tidak ada di cache ataupun set, maka not found
     else {
         printf("404 Not Found! Halaman tak ditemukan\n");
         return;
     }
 
-    // Bagian yang mencetak linked pages
     if (isFound && currentPageId != -1) {
         if (addToHistory) {
             tabOpenPage(currentTab, urlTarget);

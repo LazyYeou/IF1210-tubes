@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "../header/linked_list.h"
+#include "../header/tab_list.h"
 #include "../header/config.h"
 
 void tabListInit(TabList *list, int capacity){

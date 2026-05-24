@@ -46,7 +46,7 @@ ElType getElmt(List l, int i);
  * isIdxValid
  * Return : 1 jika 0 <= i <= LIST_CAPACITY-1
  */
-int isIdxValid(List l, int i);
+int isIdxValid(int i);
 
 /*
  * isIdxEff

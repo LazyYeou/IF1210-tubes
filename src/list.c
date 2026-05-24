@@ -23,16 +23,16 @@ ElType getElmt(List l, int i) {
     return l.contents[i];
 }
 
-int isIdxValid(List l, int i) {
+int isIdxValid( int i) {
     return (0 <= i && i < LIST_CAPACITY);
 }
 
 int isIdxEff(List l, int i) {
-    return (0 <= 1 && i < l.nEff);
+    return (0 <= i && i < l.nEff);
 }
 
 void setElmt(List *l, int i, ElType v) {
-    if (isIdxValid(*l, i)) {
+    if (isIdxValid(i)) {
         l->contents[i] = v;
     } else {
         printf("Index tidak Valid");

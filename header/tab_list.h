@@ -1,5 +1,5 @@
-#ifndef LINKED_LIST_H
-#define LINKED_LIST_H
+#ifndef TAB_LIST_H
+#define TAB_LIST_H
 
 #include "types.h"
 #include "tab.h"

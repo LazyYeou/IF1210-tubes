@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-#include "../header/f09_webgraph.h"
+#include "../header/web_graph.h"
 
 void openLinked(int indeksLinked, Tab *currentTab, Map *cache, Set *db, Matrix *graph) {
     // validasi: memastikan kalo ada halaman yang lagi dibuka di tab sekarang

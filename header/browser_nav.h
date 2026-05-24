@@ -1,5 +1,5 @@
-#ifndef F03_OPENPAGE_H
-#define F03_OPENPAGE_H
+#ifndef BROWSER_NAV_H
+#define BROWSER_NAV_H
 
 #include <stdbool.h>
 #include "map.h"

@@ -1,10 +1,12 @@
-// Include any necessary headers
-#include <stdio.h>
-#include "tes.h"
+#include "../header/web_engine.h"
 
 int main() {
-    // Your code goes here
-    printf("Hello, World!\n");
-    tes();
+    BrowserState state;
+    initBrowserState(&state);
+    loadData(&state);
+    printBanner();
+    runSimulator(&state);
+    deinitBrowserState(&state);
+
     return 0;
 }
