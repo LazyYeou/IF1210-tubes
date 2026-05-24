@@ -12,17 +12,26 @@ typedef struct {
 } MapEntry;
 
 typedef struct {
-    MapEntry entries[MAX_WEB_PAGES];
+    MapEntry *entries;
     int size;
+    int capacity;
     int insert_counter;
 } Map;
 
 /**
- * @brief Inisialisasi map dengan semua entry tidak digunakan dan ukuran 0.
+ * @brief Inisialisasi map dengan alokasi dinamis.
+ * 
+ * @param m 
+ * @param capacity
+ */
+void mapInit(Map *m, int capacity);
+
+/**
+ * @brief Membebaskan memori yang digunakan oleh map.
  * 
  * @param m 
  */
-void mapInit(Map *m);
+void mapDeinit(Map *m);
  
 /**
  * @brief Menambahkan pasangan key-value ke dalam map. Jika key sudah ada, nilai akan diperbarui dan urutan disesuaikan. Jika map penuh, entry dengan urutan tertua akan dihapus terlebih dahulu.

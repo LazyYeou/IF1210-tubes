@@ -1,8 +1,9 @@
 #include "../header/map.h"
 #include <string.h>
+#include <stdlib.h>
 
 // Function untuk generate hash dari key
-static unsigned int hash(const char *key) {
+static unsigned int hash(Map *m, const char *key) {
     unsigned int h = 0;
 
     while (*key) {
@@ -10,7 +11,7 @@ static unsigned int hash(const char *key) {
         key++;
     }
 
-    return h % MAX_WEB_PAGES;
+    return h % m->capacity;
 }
 
 // Function untuk mencari index key pada hashmap
@@ -18,7 +19,7 @@ static int mapFindIndex(Map *m, const char *key) {
     unsigned int idx;
     unsigned int start_idx;
 
-    idx = hash(key);
+    idx = hash(m, key);
     start_idx = idx;
 
     // Linear probing
@@ -30,7 +31,7 @@ static int mapFindIndex(Map *m, const char *key) {
         }
 
         // Geser ke index berikutnya
-        idx = (idx + 1) % MAX_WEB_PAGES;
+        idx = (idx + 1) % m->capacity;
 
         // Sudah muter satu tabel penuh
         if (idx == start_idx) {
@@ -43,21 +44,34 @@ static int mapFindIndex(Map *m, const char *key) {
 }
 
 // Inisialisasi map
-void mapInit(Map *m) {
+void mapInit(Map *m, int capacity) {
     int i;
 
+    m->capacity = capacity;
     m->size = 0;
     m->insert_counter = 0;
 
-    // Set semua entry menjadi kosong
-    for (i = 0; i < MAX_WEB_PAGES; i++) {
-
-        m->entries[i].used = 0;
-        m->entries[i].order = 0;
-
-        m->entries[i].key[0] = '\0';
-        m->entries[i].value[0] = '\0';
+    if (capacity > 0) {
+        m->entries = (MapEntry*) malloc(capacity * sizeof(MapEntry));
+        for (i = 0; i < capacity; i++) {
+            m->entries[i].used = 0;
+            m->entries[i].order = 0;
+            m->entries[i].key[0] = '\0';
+            m->entries[i].value[0] = '\0';
+        }
+    } else {
+        m->entries = NULL;
     }
+}
+
+void mapDeinit(Map *m) {
+    if (m->entries != NULL) {
+        free(m->entries);
+        m->entries = NULL;
+    }
+    m->capacity = 0;
+    m->size = 0;
+    m->insert_counter = 0;
 }
 
 // Menambahkan key-value ke map
@@ -92,11 +106,11 @@ int mapPut(Map *m, const char *key, const char *value) {
     }
 
     // Cari posisi berdasarkan hash
-    idx = hash(key);
+    idx = hash(m, key);
 
     // Linear probing jika collision
     while (m->entries[idx].used) {
-        idx = (idx + 1) % MAX_WEB_PAGES;
+        idx = (idx + 1) % m->capacity;
     }
 
     // Copy key
@@ -182,7 +196,7 @@ void mapEvict(Map *m) {
     int oldest_order = 0;
 
     // Cari order paling kecil
-    for (i = 0; i < MAX_WEB_PAGES; i++) {
+    for (i = 0; i < m->capacity; i++) {
 
         if (m->entries[i].used) {
 
@@ -215,46 +229,10 @@ int mapSize(Map *m) {
 
 // Mengecek apakah map penuh
 int mapIsFull(Map *m) {
-    return (m->size >= MAX_WEB_PAGES);
+    return (m->size >= m->capacity);
 }
 
 // Mengecek apakah map kosong
 int mapIsEmpty(Map *m) {
     return (m->size == 0);
-}   
-
-// // Cek apakah key ada
-// int mapContains(Map *m, const char *key) {
-//     return (mapFindIndex(m, key) != -1);
-// }
-
-// // Hapus entry dengan order tertua
-// void mapEvict(Map *m) {
-//     int i;
-//     int oldest_idx = -1;
-//     int oldest_order = 0;
-
-//     for (i = 0; i < MAX_WEB_PAGES; i++) {
-
-//         if (m->entries[i].used) {
-
-//             if (oldest_idx == -1 ||
-//                 m->entries[i].order < oldest_order) {
-
-//                 oldest_idx = i;
-//                 oldest_order = m->entries[i].order;
-//             }
-//         }
-//     }
-
-//     if (oldest_idx != -1) {
-
-//         m->entries[oldest_idx].used = 0;
-//         m->entries[oldest_idx].order = 0;
-
-//         m->entries[oldest_idx].key[0] = '\0';
-//         m->entries[oldest_idx].value[0] = '\0';
-
-//         m->size--;
-//     }
-// }
+}
