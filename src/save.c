@@ -5,8 +5,8 @@
 #include "../header/config.h"
 
 int folderExists(const char *path) {
-    char command[512];
-    char cleanPath[512];
+    char command[MAX_CMD_LEN];
+    char cleanPath[MAX_DIR_LEN];
     strncpy(cleanPath, path, sizeof(cleanPath)-1);
     cleanPath[sizeof(cleanPath)-1] = '\0';
     size_t len = strlen(cleanPath);
@@ -22,8 +22,8 @@ int folderExists(const char *path) {
 }
 
 int createFolder(const char *path) {
-    char command[512];
-    char cleanPath[512];
+    char command[MAX_CMD_LEN];
+    char cleanPath[MAX_DIR_LEN];
     strncpy(cleanPath, path, sizeof(cleanPath)-1);
     cleanPath[sizeof(cleanPath)-1] = '\0';
     size_t len = strlen(cleanPath);
@@ -50,10 +50,10 @@ static void escapeNewlines(const char *src, char *dst, int max_len) {
 }
 
 int saveState(const char *folder, BrowserState *state) {
-    char path[512];
+    char path[MAX_PATH_LEN];
     FILE *f;
 
-    char baseDir[512];
+    char baseDir[MAX_DIR_LEN];
     strncpy(baseDir, folder, sizeof(baseDir)-1);
     baseDir[sizeof(baseDir)-1] = '\0';
     size_t blen = strlen(baseDir);

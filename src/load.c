@@ -6,9 +6,9 @@
 #include "../header/config.h"
 
 int loadFromFolder(const char *folder, BrowserState *state) {
-    char command[512];
-    char cleanPath[512];
-    char path[512];
+    char command[MAX_CMD_LEN];
+    char cleanPath[MAX_DIR_LEN];
+    char path[MAX_PATH_LEN];
 
     // get clean path
     strncpy(cleanPath, folder, sizeof(cleanPath)-1);
@@ -28,7 +28,7 @@ int loadFromFolder(const char *folder, BrowserState *state) {
     deinitBrowserState(state);
     
 
-    char baseDir[512];
+    char baseDir[MAX_DIR_LEN];
     strncpy(baseDir, folder, sizeof(baseDir)-1);
     baseDir[sizeof(baseDir)-1] = '\0';
     size_t blen = strlen(baseDir);
