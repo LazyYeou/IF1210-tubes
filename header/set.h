@@ -5,16 +5,25 @@
 #include "config.h"
 
 typedef struct {
-    WebPage data[MAX_WEB_PAGES];
+    WebPage *data;
     int size;
+    int capacity;
 } Set;
 
 /**
- * @brief Inisialisasi set kosong.
+ * @brief Inisialisasi set dengan alokasi dinamis.
+ * 
+ * @param s 
+ * @param capacity
+ */
+void setInit(Set *s, int capacity);
+
+/**
+ * @brief Membebaskan memori yang digunakan oleh set.
  * 
  * @param s 
  */
-void setInit(Set *s);
+void setDeinit(Set *s);
 
 /**
  * @brief Menambah WebPage ke dalam set.

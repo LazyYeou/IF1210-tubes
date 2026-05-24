@@ -1,12 +1,28 @@
 #include "../header/set.h"
 #include <string.h>
+#include <stdlib.h>
 
-void setInit(Set *s) {
+void setInit(Set *s, int capacity) {
+    s->capacity = capacity;
+    s->size = 0;
+    if (capacity > 0) {
+        s->data = (WebPage*) malloc(capacity * sizeof(WebPage));
+    } else {
+        s->data = NULL;
+    }
+}
+
+void setDeinit(Set *s) {
+    if (s->data != NULL) {
+        free(s->data);
+        s->data = NULL;
+    }
+    s->capacity = 0;
     s->size = 0;
 }
 
 int setAdd(Set *s, WebPage page) {
-    if (s->size >= MAX_WEB_PAGES) {
+    if (s->size >= s->capacity) {
         return 0;
     }
     if (setContains(s, page.url)) {
@@ -62,7 +78,7 @@ int setSize(Set *s) {
 }
 
 int setIsFull(Set *s) {
-    return s->size >= MAX_WEB_PAGES;
+    return s->size >= s->capacity;
 }
 
 int setIsEmpty(Set *s) {
