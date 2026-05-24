@@ -44,11 +44,10 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
         
         printf("Linked Pages:\n");
         int nomorUrut = 1;
-        int maxPages = setSize(db);
 
-        for (int i = 0; i < maxPages; i++) {
+        for (int i = 0; i < graph->capacity; i++) {
             if (matrixHasEdge(graph, currentPageId, i)) {
-                WebPage *linkedPage = setGet(db, i);
+                WebPage *linkedPage = setFindById(db, i);
                 if (linkedPage != NULL) {
                     printf("[%d] %s\n", nomorUrut, linkedPage->url);
                     nomorUrut++;

@@ -20,13 +20,12 @@ void openLinked(int indeksLinked, Tab *currentTab, Map *cache, Set *db, Matrix *
     // pencarian url target
     int nomorUrut = 1;
     int i;
-    int maxPages = setSize(db);
     char urlTarget[100] = "";
 
-    for(i = 0; i < maxPages; i++) {
+    for(i = 0; i < graph->capacity; i++) {
         if (matrixHasEdge(graph, currentPageId, i)) {
             if (nomorUrut == indeksLinked) {
-                WebPage *linkedPage = setGet(db, i);
+                WebPage *linkedPage = setFindById(db, i);
                 if (linkedPage != NULL) {
                     strcpy(urlTarget, linkedPage->url);
                 }

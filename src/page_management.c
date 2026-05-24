@@ -1,6 +1,7 @@
 #include "../header/page_management.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 static int get_next_id(Set *db) {
     int max_id = -1;
@@ -14,7 +15,7 @@ static int get_next_id(Set *db) {
 }
 
 static void update_graph_edges(Set *db, Matrix *graph, int source_id, const char *content) {
-    for (int i = 0; i < MAX_WEB_PAGES; i++) {
+    for (int i = 0; i < graph->capacity; i++) {
         matrixRemoveEdge(graph, source_id, i);
     }
 
@@ -75,16 +76,15 @@ void edit_page(Set *db, Map *cache, Matrix *graph, const char *url) {
 
     printf("Konten saat ini:\n%s\n", page->content);
     printf("Linked pages:\n");
-    int linked_ids[MAX_WEB_PAGES];
+    int *linked_ids = (int*) malloc(graph->capacity * sizeof(int));
     int linked_count = matrixGetLinked(graph, page->id, linked_ids);
     for (int i = 0; i < linked_count; i++) {
-        for (int j = 0; j < setSize(db); j++) {
-            WebPage *p = setGet(db, j);
-            if (p != NULL && p->id == linked_ids[i]) {
-                printf("[%d] %s\n", i + 1, p->url);
-            }
+        WebPage *p = setFindById(db, linked_ids[i]);
+        if (p != NULL) {
+            printf("[%d] %s\n", i + 1, p->url);
         }
     }
+    free(linked_ids);
 
     char input_content[MAX_CONTENT_LEN];
     printf("Masukkan konten baru (akhiri dengan '.' atau ketik '.' saja jika tidak ingin mengubah konten):\n> ");
@@ -105,8 +105,7 @@ void edit_page(Set *db, Map *cache, Matrix *graph, const char *url) {
     }
 
     char input_link[MAX_URL_LEN];
-    printf("Masukkan linked pages baru (Ketik 'DONE' jika sudah selesai, atau ketik 'SKIP' jika tidak ingin mengubah linked pages):\n");
-    int modified_links = 0;
+    printf("Masukkan linked pages baru yang ingin DITAMBAHKAN (Ketik 'DONE' jika sudah selesai, atau ketik 'SKIP' jika tidak ingin menambah linked pages):\n");
     while (1) {
         printf("> ");
         fgets(input_link, MAX_URL_LEN, stdin);
@@ -117,13 +116,6 @@ void edit_page(Set *db, Map *cache, Matrix *graph, const char *url) {
         }
         if (strcmp(input_link, "DONE") == 0) {
             break;
-        }
-
-        if (!modified_links) {
-            for (int i = 0; i < MAX_WEB_PAGES; i++) {
-                matrixRemoveEdge(graph, page->id, i);
-            }
-            modified_links = 1;
         }
 
         WebPage *target_page = setFind(db, input_link);
