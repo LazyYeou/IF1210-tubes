@@ -4,13 +4,13 @@
 
 void openLinked(int indeksLinked, Tab *currentTab, Map *cache, Set *db, Matrix *graph) {
     // validasi: memastikan kalo ada halaman yang lagi dibuka di tab sekarang
-    if (strlen(currentTab->currentUrl) == 0) {
+    if (strlen(currentTab->url) == 0) {
         printf("ERROR: COMMAND HANYA DAPAT DIGUNAKAN SAAT HALAMAN WEB TERBUKA!\n");
         return;
     }
 
     // pencarian id halaman yang lagi dibuka dari set
-    WebPage *currentPage = setFind(db, currentTab->currentUrl);
+    WebPage *currentPage = setFind(db, currentTab->url);
     if (currentPage == NULL) {
         printf("ERROR: Data halaman tidak ditemukan\n");
     }

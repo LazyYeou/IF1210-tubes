@@ -1,4 +1,4 @@
-#include "list.h"
+#include "../header/list.h"
 #include <stdio.h>
 
 /* ===== KONSTRUKTOR ===== */

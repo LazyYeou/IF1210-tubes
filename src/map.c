@@ -1,4 +1,4 @@
-#include "map.h"
+#include "../header/map.h"
 #include <string.h>
 
 // Function untuk generate hash dari key
@@ -221,66 +221,40 @@ int mapIsFull(Map *m) {
 // Mengecek apakah map kosong
 int mapIsEmpty(Map *m) {
     return (m->size == 0);
-}    }
+}   
 
-    m->entries[idx].used = 0;
-    m->entries[idx].order = 0;
+// // Cek apakah key ada
+// int mapContains(Map *m, const char *key) {
+//     return (mapFindIndex(m, key) != -1);
+// }
 
-    m->entries[idx].key[0] = '\0';
-    m->entries[idx].value[0] = '\0';
+// // Hapus entry dengan order tertua
+// void mapEvict(Map *m) {
+//     int i;
+//     int oldest_idx = -1;
+//     int oldest_order = 0;
 
-    m->size--;
+//     for (i = 0; i < MAX_WEB_PAGES; i++) {
 
-    return 1;
-}
+//         if (m->entries[i].used) {
 
-// Cek apakah key ada
-int mapContains(Map *m, const char *key) {
-    return (mapFindIndex(m, key) != -1);
-}
+//             if (oldest_idx == -1 ||
+//                 m->entries[i].order < oldest_order) {
 
-// Hapus entry dengan order tertua
-void mapEvict(Map *m) {
-    int i;
-    int oldest_idx = -1;
-    int oldest_order = 0;
+//                 oldest_idx = i;
+//                 oldest_order = m->entries[i].order;
+//             }
+//         }
+//     }
 
-    for (i = 0; i < MAX_WEB_PAGES; i++) {
+//     if (oldest_idx != -1) {
 
-        if (m->entries[i].used) {
+//         m->entries[oldest_idx].used = 0;
+//         m->entries[oldest_idx].order = 0;
 
-            if (oldest_idx == -1 ||
-                m->entries[i].order < oldest_order) {
+//         m->entries[oldest_idx].key[0] = '\0';
+//         m->entries[oldest_idx].value[0] = '\0';
 
-                oldest_idx = i;
-                oldest_order = m->entries[i].order;
-            }
-        }
-    }
-
-    if (oldest_idx != -1) {
-
-        m->entries[oldest_idx].used = 0;
-        m->entries[oldest_idx].order = 0;
-
-        m->entries[oldest_idx].key[0] = '\0';
-        m->entries[oldest_idx].value[0] = '\0';
-
-        m->size--;
-    }
-}
-
-// Ambil jumlah elemen map
-int mapSize(Map *m) {
-    return m->size;
-}
-
-// Cek apakah map penuh
-int mapIsFull(Map *m) {
-    return (m->size >= MAX_WEB_PAGES);
-}
-
-// Cek apakah map kosong
-int mapIsEmpty(Map *m) {
-    return (m->size == 0);
-}
+//         m->size--;
+//     }
+// }

@@ -40,6 +40,8 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
 
     // Bagian yang mencetak linked pages
     if (isFound && currentPageId != -1) {
+        tabOpenPage(currentTab, urlTarget);
+        
         printf("Linked Pages:\n");
         int nomorUrut = 1;
         int maxPages = setSize(db);
