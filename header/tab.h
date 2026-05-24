@@ -20,10 +20,17 @@ typedef struct {
 
 /*
  * createTab
- * Input  : nama tab (misal "TAB1")
- * Output : Tab baru dengan kedua stack kosong
+ * Input  : nama tab (misal "TAB1"), stack capacity
+ * Output : Tab baru dengan kedua stack dialokasikan
  */
-Tab tabCreate(const char *name);
+Tab tabCreate(const char *name, int stackCapacity);
+
+/*
+ * tabDeinit
+ * Input  : tab*
+ * Efek   : membebaskan stack di dalam tab
+ */
+void tabDeinit(Tab *tab);
 
 /*
  * tabOpenPage

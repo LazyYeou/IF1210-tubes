@@ -3,14 +3,19 @@
 #include <stdio.h>
 #include <string.h>
 
-Tab tabCreate(const char *name){
+Tab tabCreate(const char *name, int stackCapacity){
     Tab tab;
     strcpy(tab.name, name);
     tab.isOpenPage = 0;
     tab.url[0] = '\0';
-    initStack(&tab.backStack);
-    initStack(&tab.forwardStack);
+    initStack(&tab.backStack, stackCapacity);
+    initStack(&tab.forwardStack, stackCapacity);
     return tab;
+}
+
+void tabDeinit(Tab *tab) {
+    deinitStack(&tab->backStack);
+    deinitStack(&tab->forwardStack);
 }
 
 void tabOpenPage(Tab *tab, const char *url){
