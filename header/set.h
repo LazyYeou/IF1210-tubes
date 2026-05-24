@@ -44,6 +44,15 @@ int setAdd(Set *s, WebPage page);
 WebPage* setFind(Set *s, const char *url);
 
 /**
+ * @brief Mencari WebPage dalam set berdasarkan ID.
+ * 
+ * @param s 
+ * @param id 
+ * @return pointer ke WebPage jika ditemukan, NULL jika tidak ditemukan.
+ */
+WebPage* setFindById(Set *s, int id);
+
+/**
  * @brief Menghapus WebPage dari set berdasarkan URL.
  * 
  * @param s 

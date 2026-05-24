@@ -43,6 +43,16 @@ WebPage *setFind(Set *s, const char *url) {
     return NULL;
 }
 
+WebPage *setFindById(Set *s, int id) {
+    int i;
+    for (i = 0; i < s->size; i++) {
+        if (s->data[i].id == id) {
+            return &s->data[i];
+        }
+    }
+    return NULL;
+}
+
 int setRemove(Set *s, const char *url) {
     int i;
     int found_index = -1;
