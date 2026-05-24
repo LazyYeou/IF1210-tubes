@@ -9,16 +9,25 @@
  * 
  */
 typedef struct {
-    WebPage pages[MAX_WEB_PAGES];
+    WebPage *pages;
     int  top;  
+    int  capacity;
 } Stack;
 
 /**
- * @brief Inisialisasi Stack kosong, top = -1 dan size = 0
+ * @brief Inisialisasi Stack dengan alokasi dinamis.
  * 
- * @param stack pointer ke Stack yang akan diinisialisasi
+ * @param stack pointer ke Stack
+ * @param capacity kapasitas maksimal stack
  */
-void initStack(Stack *stack);
+void initStack(Stack *stack, int capacity);
+
+/**
+ * @brief Membebaskan memori Stack.
+ * 
+ * @param stack pointer ke Stack
+ */
+void deinitStack(Stack *stack);
 
 /**
  * @brief Cek apakah stack kosong 

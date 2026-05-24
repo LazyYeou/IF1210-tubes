@@ -1,8 +1,24 @@
 #include "../header/stack.h"
 #include <string.h>
+#include <stdlib.h>
 
-void initStack(Stack *stack){
+void initStack(Stack *stack, int capacity){
     stack->top = -1;
+    stack->capacity = capacity;
+    if (capacity > 0) {
+        stack->pages = (WebPage*) malloc(capacity * sizeof(WebPage));
+    } else {
+        stack->pages = NULL;
+    }
+}
+
+void deinitStack(Stack *stack) {
+    if (stack->pages != NULL) {
+        free(stack->pages);
+        stack->pages = NULL;
+    }
+    stack->top = -1;
+    stack->capacity = 0;
 }
 
 int isStackEmpty(Stack *stack){
@@ -10,7 +26,7 @@ int isStackEmpty(Stack *stack){
 }
 
 int isStackFull(Stack *stack){
-    return stack->top == MAX_WEB_PAGES - 1;
+    return stack->top == stack->capacity - 1;
 }
 
 int stackSize(Stack *stack){
