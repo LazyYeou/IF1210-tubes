@@ -4,16 +4,25 @@
 #include "config.h"
 
 typedef struct {
-    int data[MAX_WEB_PAGES][MAX_WEB_PAGES];
+    int **data;
     int node_count;     
+    int capacity;
 } Matrix;
 
 /**
- * @brief Inisialisasi matriks dengan semua nilai 0 dan node_count 0.
+ * @brief Inisialisasi matriks dengan alokasi dinamis.
+ * 
+ * @param m 
+ * @param capacity
+ */
+void matrixInit(Matrix *m, int capacity);
+
+/**
+ * @brief Membebaskan memori yang digunakan oleh matriks.
  * 
  * @param m 
  */
-void matrixInit(Matrix *m);
+void matrixDeinit(Matrix *m);
 
 /**
  * @brief Menambahkan edge dari id_src ke id_dst.
@@ -70,7 +79,7 @@ int matrixGetLinked(Matrix *m, int id_src, int *result);
  * @param id 
  * @return 1 jika id valid, 0 jika tidak valid.
  */
-int matrixIsValidId(int id);
+int matrixIsValidId(Matrix *m, int id);
 
 /**
  * @brief Mendapatkan jumlah node yang saat ini ada dalam matriks.

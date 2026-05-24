@@ -1,30 +1,49 @@
 #include "../header/matrix.h"
-#include <string.h>
+#include <stdlib.h>
 
-void matrixInit(Matrix *m) {
+void matrixInit(Matrix *m, int capacity) {
+    int i, j;
+    m->capacity = capacity;
     m->node_count = 0;
-    for (int i = 0; i < MAX_WEB_PAGES; i++) {
-        for (int j = 0; j < MAX_WEB_PAGES; j++) {
-            m->data[i][j] = 0;
+
+    if (capacity > 0) {
+        m->data = (int **)malloc(capacity * sizeof(int *));
+        for (i = 0; i < capacity; i++) {
+            m->data[i] = (int *)malloc(capacity * sizeof(int));
+            for (j = 0; j < capacity; j++) {
+                m->data[i][j] = 0;
+            }
         }
+    } else {
+        m->data = NULL;
     }
 }
 
-int matrixIsValidId(int id) {
-    return id >= 0 && id < MAX_WEB_PAGES;
+void matrixDeinit(Matrix *m) {
+    if (m->data != NULL) {
+        for (int i = 0; i < m->capacity; i++) {
+            free(m->data[i]);
+        }
+        free(m->data);
+        m->data = NULL;
+    }
+    m->capacity = 0;
+    m->node_count = 0;
+}
+
+int matrixIsValidId(Matrix *m, int id) {
+    return (id >= 0 && id < m->capacity);
 }
 
 int matrixAddEdge(Matrix *m, int id_src, int id_dst) {
-    if (!matrixIsValidId(id_src) || !matrixIsValidId(id_dst)) {
+    if (!matrixIsValidId(m, id_src) || !matrixIsValidId(m, id_dst)) {
         return 0;
     }
     m->data[id_src][id_dst] = 1;
     return 1;
 }
-
-
 int matrixRemoveEdge(Matrix *m, int id_src, int id_dst) {
-    if (!matrixIsValidId(id_src) || !matrixIsValidId(id_dst)) {
+    if (!matrixIsValidId(m, id_src) || !matrixIsValidId(m, id_dst)) {
         return 0;
     }
     m->data[id_src][id_dst] = 0;
@@ -32,10 +51,11 @@ int matrixRemoveEdge(Matrix *m, int id_src, int id_dst) {
 }
 
 int matrixRemoveNode(Matrix *m, int id) {
-    if (!matrixIsValidId(id)) {
+    int i;
+    if (!matrixIsValidId(m, id)) {
         return 0;
     }
-    for (int i = 0; i < MAX_WEB_PAGES; i++) {
+    for (i = 0; i < m->capacity; i++) {
         m->data[id][i] = 0;
         m->data[i][id] = 0;
     }
@@ -43,18 +63,19 @@ int matrixRemoveNode(Matrix *m, int id) {
 }
 
 int matrixHasEdge(Matrix *m, int id_src, int id_dst) {
-    if (!matrixIsValidId(id_src) || !matrixIsValidId(id_dst)) {
+    if (!matrixIsValidId(m, id_src) || !matrixIsValidId(m, id_dst)) {
         return 0;
     }
-    return m->data[id_src][id_dst] == 1;
+    return m->data[id_src][id_dst];
 }
 
 int matrixGetLinked(Matrix *m, int id_src, int *result) {
+    int i;
     int count = 0;
-    if (!matrixIsValidId(id_src)) {
+    if (!matrixIsValidId(m, id_src)) {
         return 0;
     }
-    for (int i = 0; i < MAX_WEB_PAGES; i++) {
+    for (i = 0; i < m->capacity; i++) {
         if (m->data[id_src][i] == 1) {
             result[count] = i;
             count++;
