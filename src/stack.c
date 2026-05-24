@@ -58,4 +58,34 @@ const char *peekStack(Stack *stack){
 
 void clearStack(Stack *stack){
     stack->top = -1;
+
+void stackPurge(Stack *s, const char *url) {
+    if (isStackEmpty(s)) return;
+
+    int write_idx = 0;
+    for (int read_idx = 0; read_idx <= s->top; read_idx++) {
+        if (strcmp(s->pages[read_idx].url, url) != 0) {
+            if (write_idx != read_idx) {
+                s->pages[write_idx] = s->pages[read_idx];
+            }
+            write_idx++;
+        }
+    }
+    s->top = write_idx - 1;
+}
+
+void stackPurgeEmpty(Stack *s) {
+    if (isStackEmpty(s)) return;
+
+    int write_idx = 0;
+    for (int read_idx = 0; read_idx <= s->top; read_idx++) {
+        if (strlen(s->pages[read_idx].url) > 0) {
+            if (write_idx != read_idx) {
+                s->pages[write_idx] = s->pages[read_idx];
+            }
+            write_idx++;
+        }
+    }
+    s->top = write_idx - 1;
+}
 }

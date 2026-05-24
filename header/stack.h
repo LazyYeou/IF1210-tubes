@@ -85,5 +85,20 @@ const char *peekStack(Stack *stack);
  */
 void clearStack(Stack *stack);
 
+/**
+ * @brief Menghapus semua kemunculan suatu URL dari stack.
+ * 
+ * @param s 
+ * @param url 
+ */
+void stackPurge(Stack *s, const char *url);
+
+/**
+ * @brief Menghapus semua entry yang memiliki URL kosong (shifting).
+ * 
+ * @param s 
+ */
+void stackPurgeEmpty(Stack *s);
+
 
 #endif
