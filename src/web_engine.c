@@ -1,0 +1,252 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <stdbool.h>
+
+#include "../header/web_engine.h"
+#include "../header/parser.h"
+#include "../header/f03_openpage.h"
+#include "../header/f09_webgraph.h"
+#include "../header/download.h"
+#include "../header/search.h"
+#include "../header/page_management.h"
+
+void initBrowserState(BrowserState *state) {
+    state->db.data = NULL;
+    state->graph.data = NULL;
+    state->cache.entries = NULL;
+    state->tabs.head = NULL;
+    state->downloadQueue.items = NULL;
+    state->tabCounter = 0;
+}
+
+void deinitBrowserState(BrowserState *state) {
+    setDeinit(&state->db);
+    matrixDeinit(&state->graph);
+    mapDeinit(&state->cache);
+    tabListDeinit(&state->tabs);
+    queueDeinit(&state->downloadQueue);
+}
+
+void loadData(BrowserState *state) {
+    printf("[SYSTEM] Loading data from configuration files...\n");
+
+    if (parseConfig("config/config.txt", state) == FAILURE) {
+        printf("[WARNING] Failed to load config/config.txt. Using default capacity.\n");
+        setInit(&state->db, MAX_WEB_PAGES);
+        matrixInit(&state->graph, MAX_WEB_PAGES);
+        mapInit(&state->cache, CACHE_MAX_AMOUNT);
+        tabListInit(&state->tabs, TABS_MAX_AMOUNT);
+        state->downloadQueue = createQueue(DOWNLOAD_MAX_AMOUNT);
+
+        TabNode *initialNode = (TabNode*) malloc(sizeof(TabNode));
+        initialNode->tab = tabCreate("TAB_1", MAX_HISTORY_PER_TAB);
+        tabListAppend(&state->tabs, initialNode);
+        state->tabCounter = 1;
+    } else {
+        state->tabCounter = state->tabs.size;
+    }
+
+    if (parseWebPages("config/web_pages.csv", &state->db) == FAILURE) {
+        printf("[WARNING] Failed to load config/web_pages.csv. Database is empty.\n");
+    }
+
+    if (parseLinkedPages("config/linked_pages.csv", &state->graph) == FAILURE) {
+        printf("[WARNING] Failed to load config/linked_pages.csv. Graph is empty.\n");
+    }
+}
+
+void printBanner() {
+    printf("\n");
+    printf(" +-----------------------------------------------------------------+\n");
+    printf(" |  ____                                     ____  _               |\n");
+    printf(" | | __ ) _ __ _____      _____  ___ _ __   / ___|(_)_ __ ___      |\n");
+    printf(" | |  _ \\| '__/ _ \\ \\ /\\ / / __|/ _ \\ '__|  \\___ \\| | '_ ` _ \\     |\n");
+    printf(" | | |_) | | | (_) \\ V  V /\\__ \\  __/ |      ___) | | | | | | |    |\n");
+    printf(" | |____/|_|  \\___/ \\_/\\_/ |___/\\___|_|     |____/|_|_| |_| |_|    |\n");
+    printf(" |                                                                 |\n");
+    printf(" |                   -- BROWSER SIMULATOR 2026 --                  |\n");
+    printf(" +-----------------------------------------------------------------+\n");
+    printf("   Type 'help' to see the list of available commands.\n\n");
+}
+
+void processCommand(BrowserState *state, char *cmd, char *arg) {
+    Tab *activeTab = &state->tabs.current->tab;
+
+    // --- MODE A: SEDANG DI DALAM HALAMAN WEB ---
+    if (activeTab->isOpenPage) {
+        if (strcmp(cmd, "home") == 0) {
+            activeTab->isOpenPage = 0;
+            printf("[SYSTEM] Returning to Main Menu...\n");
+            printBanner();
+        }
+        else if (strcmp(cmd, "back") == 0 || strcmp(cmd, "BACK") == 0) {
+            int steps = (arg) ? atoi(arg) : 1;
+            if (steps <= 0) steps = 1;
+            int success_count = 0;
+            for (int i = 0; i < steps; i++) {
+                if (tabBackward(activeTab) == SUCCESS) success_count++;
+                else break;
+            }
+            if (success_count > 0) {
+                // Gunakan addToHistory = false agar tidak merusak stack
+                openPage(activeTab, activeTab->url, &state->cache, &state->db, &state->graph, false);
+            }
+        }
+        else if (strcmp(cmd, "forward") == 0 || strcmp(cmd, "FORWARD") == 0) {
+            int steps = (arg) ? atoi(arg) : 1;
+            if (steps <= 0) steps = 1;
+            int success_count = 0;
+            for (int i = 0; i < steps; i++) {
+                if (tabForward(activeTab) == SUCCESS) success_count++;
+                else break;
+            }
+            if (success_count > 0) {
+                // Gunakan addToHistory = false agar tidak merusak stack
+                openPage(activeTab, activeTab->url, &state->cache, &state->db, &state->graph, false);
+            }
+        }
+        else if (strcmp(cmd, "openlinked") == 0) {
+            if (!arg) { printf("[ERROR] Usage: openlinked <idx>\n"); return; }
+            int idx = atoi(arg);
+            openLinked(idx, activeTab, &state->cache, &state->db, &state->graph);
+        }
+        else if (strcmp(cmd, "view_tab_history") == 0) {
+            printf("\n--- TAB HISTORY ---\n");
+            getTabHistory(activeTab);
+        }
+        else if (strcmp(cmd, "help") == 0) {
+            printf("\n--- BROWSING MODE COMMANDS ---\n");
+            printf("home              : Return to Main Menu\n");
+            printf("back <n>          : Go back n steps in history\n");
+            printf("forward <n>       : Go forward n steps in history\n");
+            printf("openlinked <idx>  : Open linked page number <idx>\n");
+            printf("view_tab_history  : View history of the current tab\n");
+            printf("exit              : Quit the simulator\n");
+        }
+        else {
+            printf("[ERROR] Command '%s' is not available while viewing a page. Type 'home' first.\n", cmd);
+        }
+    }
+    // --- MODE B: MENU UTAMA (HOME) ---
+    else {
+        if (strcmp(cmd, "help") == 0) {
+            printf("\n--- MAIN MENU COMMANDS ---\n");
+            printf("lcg               : Show 5 random web pages\n");
+            printf("search <query>    : Search for web pages in database\n");
+            printf("open <url>        : Open a web URL (F03)\n");
+            printf("view_tab_history  : View history of the current tab\n");
+            printf("add_page <url>    : Add a new page to database\n");
+            printf("edit_page <url>   : Edit page content in database\n");
+            printf("delete_page <url> : Remove a page from database\n");
+            printf("download <url>    : Add a URL to download queue\n");
+            printf("tick              : Advance system time (process downloads)\n");
+            printf("newtab            : Create a new tab\n");
+            printf("nexttab           : Switch to the next tab on the right\n");
+            printf("prevtab           : Switch to the previous tab on the left\n");
+            printf("checktab          : Show current tab list status and limits\n");
+            printf("exit              : Quit the simulator\n");
+        }
+        else if (strcmp(cmd, "lcg") == 0) {
+            printf("\n[LCG] Random Web Recommendations:\n");
+            webPageLCG(&state->db);
+        }
+        else if (strcmp(cmd, "search") == 0) {
+            if (!arg) { printf("[ERROR] Usage: search <query>\n"); return; }
+            search_pages(&state->db, arg);
+        }
+        else if (strcmp(cmd, "open") == 0) {
+            if (!arg) { printf("[ERROR] Usage: open <url>\n"); return; }
+            
+            // Fix: Jika sedang di tengah histori, pindah ke paling ujung sebelum membuka
+            // agar forward history tidak terhapus (selalu append ke akhir).
+            while (!isStackEmpty(&activeTab->forwardStack)) {
+                tabForward(activeTab);
+            }
+
+            openPage(activeTab, arg, &state->cache, &state->db, &state->graph, true);
+        }
+        else if (strcmp(cmd, "view_tab_history") == 0) {
+            printf("\n--- TAB HISTORY ---\n");
+            getTabHistory(activeTab);
+        }
+        else if (strcmp(cmd, "download") == 0) {
+            if (!arg) { printf("[ERROR] Usage: download <url>\n"); return; }
+            download_add(&state->downloadQueue, &state->db, arg);
+        }
+        else if (strcmp(cmd, "tick") == 0) {
+            download_tick(&state->downloadQueue, &state->db);
+        }
+        else if (strcmp(cmd, "add_page") == 0) {
+            if (!arg) { printf("[ERROR] Usage: add_page <url>\n"); return; }
+            add_page(&state->db, &state->graph, arg);
+        }
+        else if (strcmp(cmd, "edit_page") == 0) {
+            if (!arg) { printf("[ERROR] Usage: edit_page <url>\n"); return; }
+            edit_page(&state->db, &state->cache, &state->graph, arg);
+        }
+        else if (strcmp(cmd, "delete_page") == 0) {
+            if (!arg) { printf("[ERROR] Usage: delete_page <url>\n"); return; }
+            delete_page(&state->db, &state->cache, &state->graph, &state->tabs, arg);
+        }
+        else if (strcmp(cmd, "newtab") == 0) {
+            state->tabCounter++;
+            char newTabName[16];
+            snprintf(newTabName, sizeof(newTabName), "TAB_%d", state->tabCounter);
+            TabNode *newNode = (TabNode*) malloc(sizeof(TabNode));
+            newNode->tab = tabCreate(newTabName, MAX_HISTORY_PER_TAB);
+            if (tabListAppend(&state->tabs, newNode) == SUCCESS) {
+                printf("[SUCCESS] Tab '%s' created.\n", newTabName);
+                while (state->tabs.current->next != NULL) tabListNext(&state->tabs, 1);
+            } else free(newNode);
+        }
+        else if (strcmp(cmd, "nexttab") == 0) {
+            if (tabListNext(&state->tabs, 1) == SUCCESS) printf("[SYSTEM] Switched to the next tab.\n");
+            else printf("[WARNING] No more tabs to the right.\n");
+        }
+        else if (strcmp(cmd, "prevtab") == 0) {
+            if (tabListPrev(&state->tabs, 1) == SUCCESS) printf("[SYSTEM] Switched to the previous tab.\n");
+            else printf("[WARNING] No more tabs to the left.\n");
+        }
+        else if (strcmp(cmd, "checktab") == 0) {
+            printf("\n--- TAB LIST STATUS ---\n");
+            printf(" Active Tabs      : %d / %d\n", state->tabs.size, state->tabs.capacity);
+            printf(" Current Position : %s\n", activeTab->name);
+        }
+        else {
+            printf("[ERROR] Command '%s' not recognized in Main Menu. Type 'help'.\n", cmd);
+        }
+    }
+}
+
+void runSimulator(BrowserState *state) {
+    char input[512];
+    while (true) {
+        Tab *activeTab = &state->tabs.current->tab;
+        
+        printf("\n _________________________________________________________________\n");
+        if (activeTab->isOpenPage) {
+            printf(" [ VIEWING: %-15s | CMD: home, back, forward, openlinked ]\n", activeTab->url);
+        } else {
+            printf(" [ MAIN MENU | TAB: %-10s | ADDR: %-25s ]\n", 
+                   activeTab->name, 
+                   strlen(activeTab->url) > 0 ? activeTab->url : "(Empty)");
+        }
+        printf(" -----------------------------------------------------------------\n");
+        printf(" %s > ", activeTab->isOpenPage ? "page" : "browser");
+
+        if (!fgets(input, sizeof(input), stdin)) break;
+
+        char *cmd = strtok(input, " \n");
+        if (!cmd) continue;
+
+        char *arg = strtok(NULL, " \n");
+
+        if (strcmp(cmd, "exit") == 0) {
+            printf("[SYSTEM] Closing Browser. Goodbye!\n");
+            break;
+        } 
+        
+        processCommand(state, cmd, arg);
+    }
+}
