@@ -13,6 +13,16 @@ Tab tabCreate(const char *name){
     return tab;
 }
 
+void tabOpenPage(Tab *tab, const char *url){
+    if(strlen(tab->url) > 0){
+        pushStack(&tab->backStack, tab->url);
+    }
+    clearStack(&tab->forwardStack);
+    strncpy(tab->url, url, MAX_URL_LEN - 1);
+    tab->url[MAX_URL_LEN - 1] = '\0';
+    tab->isOpenPage = 1;
+}
+
 int tabBackward(Tab *tab){
     if(isStackEmpty(&tab->backStack)){
         printf("TIDAK BISA BACKWARD\n");
@@ -36,25 +46,22 @@ int tabForward(Tab *tab){
 }
 
 void getTabHistory(Tab *tab){
-    char history[MAX_HISTORY_PER_TAB][MAX_URL_LEN];
-    Stack temp_stack;
-    
-    while(tab->backStack.top != -1){
-        pushStack(&temp_stack, tab->backStack.pages[tab->backStack.top].url);
-        tab->backStack.top--;
+    int index = 0;
+
+    // 1. Back stack (dari elemen terbawah/0 ke elemen teratas/top)
+    for (int i = 0; i <= tab->backStack.top; i++) {
+        printf("[%d] %s\n", index++, tab->backStack.pages[i].url);
     }
 
-    while(temp_stack.top != -1){
-        printf("%s\n", temp_stack.pages[temp_stack.top].url);
-        temp_stack.top--;
+    // 2. Current URL
+    if (strlen(tab->url) > 0) {
+        printf("[%d] %s <- YOU ARE HERE\n", index++, tab->url);
+    } else {
+        printf("[%d] KOSONG <- YOU ARE HERE\n", index++);
     }
 
-    if(tab->isOpenPage){
-        printf("%s -> Current Tab\n", tab->url);
-    }
-
-    while(tab->forwardStack.top != -1){
-        printf("%s\n", tab->forwardStack.pages[tab->forwardStack.top].url);
-        tab->forwardStack.top--;
+    // 3. Forward stack (dari elemen teratas/top turun ke elemen terbawah/0)
+    for (int i = tab->forwardStack.top; i >= 0; i--) {
+        printf("[%d] %s\n", index++, tab->forwardStack.pages[i].url);
     }
 }
