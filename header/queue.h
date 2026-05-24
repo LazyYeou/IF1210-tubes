@@ -8,19 +8,27 @@
  * Circular queue of DownloadItem, kapasitas DOWNLOAD_MAX_AMOUNT
  */
 typedef struct {
-    DownloadItem items[DOWNLOAD_MAX_AMOUNT];
+    DownloadItem *items;
     int          front;  /* index elemen terdepan */
     int          rear;   /* index slot kosong berikutnya */
     int          count;  /* jumlah elemen saat ini */
+    int          capacity;
 } Queue;
 
 /* --- Operasi Queue --- */
 
 /*
  * createQueue
- * Output : Queue kosong, front=0, rear=0, count=0
+ * Input  : capacity
+ * Output : Queue kosong dengan alokasi memori dinamis
  */
-Queue createQueue();
+Queue createQueue(int capacity);
+
+/*
+ * queueDeinit
+ * Efek   : membebaskan memori yang digunakan oleh Queue
+ */
+void queueDeinit(Queue *queue);
 
 /*
  * enqueue
