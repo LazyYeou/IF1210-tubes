@@ -9,6 +9,7 @@
 #include "../header/web_graph.h"
 #include "../header/download.h"
 #include "../header/search.h"
+#include "../header/advanced_search.h"
 #include "../header/page_management.h"
 #include "../header/input_validation.h"
 #include "../header/save.h"
@@ -168,7 +169,7 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
         }
         else if (strcmp(cmd, "search") == 0) {
             if (!arg) { printf("[ERROR] Usage: search <query>\n"); return; }
-            search_pages(&state->db, arg);
+            advanced_search_pages(&state->db, arg);
         }
         else if (strcmp(cmd, "open") == 0) {
             if (!arg) { printf("[ERROR] Usage: open <url>\n"); return; }
