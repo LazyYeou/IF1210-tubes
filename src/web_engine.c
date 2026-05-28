@@ -345,7 +345,24 @@ void runSimulator(BrowserState *state) {
         char *arg = strtok(NULL, " \n");
 
         if (strcmp(cmd, "exit") == 0) {
-            printf("[SYSTEM] Closing Browser\n");
+            char choice[10];
+            printf("\nSave data before exit? (y/n)\n\n>>> ");
+            if (fgets(choice, sizeof(choice), stdin)) {
+                if (choice[0] == 'y' || choice[0] == 'Y') {
+                    char folder[MAX_PATH_LEN];
+                    printf("\nPlease input the save folder\n\n>>> ");
+                    if (fgets(folder, sizeof(folder), stdin)) {
+                        folder[strcspn(folder, "\n")] = 0;
+                        printf("\nSaving data into %s folder...\n", folder);
+                        if (saveState(folder, state) == SUCCESS) {
+                            printf("Data saved!\n");
+                        } else {
+                            printf("Failed to save data.\n");
+                        }
+                    }
+                }
+            }
+            printf("Sayonara...\n");
             break;
         } 
         

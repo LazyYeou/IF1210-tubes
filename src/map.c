@@ -1,4 +1,4 @@
-#include "map.h"
+#include "../header/map.h"
 #include <string.h>
 #include <stdlib.h>
 #include "../header/config.h"
