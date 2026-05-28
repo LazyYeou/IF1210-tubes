@@ -13,6 +13,7 @@ typedef struct BrowserState {
     Set db;
     Matrix graph;
     Map cache;
+    Map bookmarks;
     TabList tabs;
     Queue downloadQueue;
     int tabCounter;
