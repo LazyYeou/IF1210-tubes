@@ -1,18 +1,17 @@
-#include "list.h"
+#include "../header/list.h"
 #include <stdio.h>
+#include "../header/config.h"
 
-/* ===== KONSTRUKTOR ===== */
 void CreateList(List *l) {
     l->nEff = 0;
 }
 
-/* ===== SELEKTOR ===== */
 int isEmpty(List l) {
-    return l.nEff == 0;
+    return (l.nEff == 0) ? SUCCESS : FAILURE;
 }
 
 int isFull(List l) {
-    return l.nEff == LIST_CAPACITY;
+    return (l.nEff == LIST_CAPACITY) ? SUCCESS : FAILURE;
 }
 
 int length(List l) {
@@ -23,16 +22,16 @@ ElType getElmt(List l, int i) {
     return l.contents[i];
 }
 
-int isIdxValid(List l, int i) {
-    return (0 <= i && i < LIST_CAPACITY);
+int isIdxValid( int i) {
+    return (0 <= i && i < LIST_CAPACITY) ? SUCCESS : FAILURE;
 }
 
 int isIdxEff(List l, int i) {
-    return (0 <= 1 && i < l.nEff);
+    return (0 <= i && i < l.nEff) ? SUCCESS : FAILURE;
 }
 
 void setElmt(List *l, int i, ElType v) {
-    if (isIdxValid(*l, i)) {
+    if (isIdxValid(i)) {
         l->contents[i] = v;
     } else {
         printf("Index tidak Valid");

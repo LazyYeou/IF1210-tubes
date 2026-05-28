@@ -2,77 +2,99 @@
 #define MAP_H
 
 #include "types.h"
+#include "config.h"
 
-/*
- * Struct: Map
- * Cache URL → konten, kapasitas CACHE_MAX_AMOUNT
- * Strategi eviction dibebaskan (implementasi pilih LRU / FIFO)
+/**
+ * @brief A key-value pair entry for a Map.
  */
 typedef struct {
-    CacheEntry entries[CACHE_MAX_AMOUNT];
-    int        count;          /* jumlah slot terisi saat ini */
-    int        access_clock;  /* counter global untuk LRU */
+    char key[MAX_URL_LEN];
+    char value[MAX_CONTENT_LEN];
+    int used;
+    int order;
+} MapEntry;
+
+/**
+ * @brief A map structure storing MapEntry items.
+ */
+typedef struct {
+    MapEntry *entries;
+    int size;
+    int capacity;
+    int insert_counter;
 } Map;
 
-/* --- Operasi Map --- */
-
-/*
- * createMap
- * Output : Map kosong, semua entry.valid = 0
+/**
+ * @brief Initializes a map with dynamic allocation.
+ * @param m Pointer to the map.
+ * @param capacity Maximum capacity for the map.
  */
-Map createMap();
+void mapInit(Map *m, int capacity);
 
-/*
- * cacheInsert
- * Input  : map*, url (key), content (value)
- * Output : SUCCESS selalu
- * Efek   : jika penuh, evict dulu lalu insert
- *          jika URL sudah ada, update konten + access_order
+/**
+ * @brief Frees the memory used by a map.
+ * @param m Pointer to the map.
  */
-int cacheInsert(Map *map, const char *url, const char *content);
-
-/*
- * cacheGet
- * Input  : map*, url
- * Output : pointer ke content string jika cache-hit, NULL jika miss
- * Efek   : memperbarui access_order entry yang ditemukan
+void mapDeinit(Map *m);
+ 
+/**
+ * @brief Adds a key-value pair to the map, replacing older ones if full.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @param value The value string.
+ * @return SUCCESS on success, FAILURE on failure.
  */
-char *cacheGet(Map *map, const char *url);
-
-/*
- * cacheDelete
- * Input  : map*, url
- * Output : SUCCESS / NOT_FOUND
- * Efek   : menandai entry sebagai tidak valid (valid = 0)
+int mapPut(Map *m, const char *key, const char *value);
+ 
+/**
+ * @brief Retrieves a value associated with a specific key.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @return Pointer to the value if found, NULL otherwise.
  */
-int cacheDelete(Map *map, const char *url);
-
-/*
- * isCached
- * Input  : map*, url
- * Output : 1 jika ada di cache, 0 jika tidak
+char *mapGet(Map *m, const char *key);
+ 
+/**
+ * @brief Removes a key-value pair from the map based on the key.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @return SUCCESS on success, FAILURE if key not found.
  */
-int isCached(Map *map, const char *url);
-
-/*
- * isMapFull
- * Output : 1 jika count == CACHE_MAX_AMOUNT
+int mapRemove(Map *m, const char *key);
+ 
+/**
+ * @brief Checks if a specific key exists in the map.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @return SUCCESS if key exists, FAILURE otherwise.
  */
-int isMapFull(Map *map);
-
-/*
- * evictOne
- * Input  : map*
- * Output : index slot yang dievict
- * Efek   : menghapus entry dengan access_order terkecil (LRU)
- *          atau entry pertama masuk (FIFO) — sesuai pilihan implementor
+int mapContains(Map *m, const char *key);
+ 
+/**
+ * @brief Removes the oldest entry from the map when it is full.
+ * @param m Pointer to the map.
  */
-int evictOne(Map *map);
-
-/*
- * clearMap
- * Efek   : mengosongkan seluruh cache (semua valid = 0, count = 0)
+void mapEvict(Map *m);
+ 
+/**
+ * @brief Gets the number of key-value pairs currently stored in the map.
+ * @param m Pointer to the map.
+ * @return Number of entries in the map.
  */
-void clearMap(Map *map);
+int mapSize(Map *m);
+ 
+/**
+ * @brief Checks if the map is full.
+ * @param m Pointer to the map.
+ * @return SUCCESS if full, FAILURE otherwise.
+ */
+int mapIsFull(Map *m);
+ 
+/**
+ * @brief Checks if the map is empty.
+ * @param m Pointer to the map.
+ * @return SUCCESS if empty, FAILURE otherwise.
+ */
+int mapIsEmpty(Map *m);
 
 #endif

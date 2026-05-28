@@ -1,94 +1,117 @@
 #ifndef SET_H
 #define SET_H
 
-#include "linked_list.h"
+#include "types.h"
+#include "config.h"
 
-/*
- * Struct: Set
- * Kumpulan Page yang unik (tidak ada URL duplikat)
- * Diimplementasikan menggunakan LinkedList
+/**
+ * @brief A Set data structure storing WebPage instances.
  */
 typedef struct {
-    LinkedList pages;
-    int        size;
+    WebPage *data;
+    int size;
+    int capacity;
 } Set;
 
-/* --- Operasi Set --- */
-
-/*
- * createSet
- * Output : Set kosong
+/**
+ * @brief Initializes a Set with dynamic allocation.
+ * @param s Pointer to the Set.
+ * @param capacity Maximum capacity of the Set.
  */
-Set createSet();
+void setInit(Set *s, int capacity);
 
-/*
- * insertPage
- * Input  : set*, page yang akan ditambahkan
- * Output : SUCCESS jika berhasil,
- *          FAILURE jika URL sudah ada (duplikat)
+/**
+ * @brief Frees the memory used by a Set.
+ * @param s Pointer to the Set.
  */
-int insertPage(Set *set, Page page);
+void setDeinit(Set *s);
 
-/*
- * deletePage
- * Input  : set*, url halaman yang dihapus
- * Output : SUCCESS / NOT_FOUND
+/**
+ * @brief Adds a WebPage to the Set.
+ * @param s Pointer to the Set.
+ * @param page The WebPage to add.
+ * @return SUCCESS on success, FAILURE if full or URL already exists.
  */
-int deletePage(Set *set, const char *url);
+int setAdd(Set *s, WebPage page);
 
-/*
- * findPage  — linear search, dipakai F03
- * Input  : set*, url target
- * Output : pointer ke Page, NULL jika tidak ditemukan
+/**
+ * @brief Finds a WebPage in the Set based on URL.
+ * @param s Pointer to the Set.
+ * @param url The URL string to search.
+ * @return Pointer to the WebPage if found, NULL otherwise.
  */
-Page *findPage(Set *set, const char *url);
+WebPage* setFind(Set *s, const char *url);
 
-/*
- * findPageById
- * Input  : set*, id target
- * Output : pointer ke Page, NULL jika tidak ditemukan
+/**
+ * @brief Finds a WebPage in the Set based on ID.
+ * @param s Pointer to the Set.
+ * @param id The integer ID to search.
+ * @return Pointer to the WebPage if found, NULL otherwise.
  */
-Page *findPageById(Set *set, int id);
+WebPage* setFindById(Set *s, int id);
 
-/*
- * isInSet
- * Input  : set*, url
- * Output : 1 jika ada, 0 jika tidak
+/**
+ * @brief Removes a WebPage from the Set based on URL.
+ * @param s Pointer to the Set.
+ * @param url The URL string of the page to remove.
+ * @return SUCCESS on success, FAILURE if not found.
  */
-int isInSet(Set *set, const char *url);
-
-/*
- * updatePage
- * Input  : set*, url target, content baru
- * Output : SUCCESS / NOT_FOUND
- * Efek   : mengganti konten halaman yang URL-nya cocok
+int setRemove(Set *s, const char *url);
+ 
+/**
+ * @brief Checks whether a given URL exists in the Set.
+ * @param s Pointer to the Set.
+ * @param url The URL string to check.
+ * @return SUCCESS if found, FAILURE otherwise.
  */
-int updatePage(Set *set, const char *url, const char *newContent);
-
-/*
- * getSetSize
- * Output : jumlah Page dalam Set
+int setContains(Set *s, const char *url);
+ 
+/**
+ * @brief Retrieves a WebPage at a specific index in the Set.
+ * @param s Pointer to the Set.
+ * @param index The index.
+ * @return Pointer to the WebPage, or NULL if out of bounds.
  */
-int getSetSize(Set *set);
+WebPage *setGet(Set *s, int index);
 
-/*
- * getPageAtIndex
- * Input  : set*, index (0-based)
- * Output : pointer ke Page, NULL jika out of range
- * Kegunaan: untuk iterasi saat Discover (LCG random access)
+/**
+ * @brief Returns the current number of WebPages in the Set.
+ * @param s Pointer to the Set.
+ * @return Number of elements.
  */
-Page *getPageAtIndex(Set *set, int index);
+int setSize(Set *s);
 
-/*
- * getNextId
- * Output : id terbesar di Set + 1 (untuk auto-increment)
+/**
+ * @brief Checks if the Set is full.
+ * @param s Pointer to the Set.
+ * @return SUCCESS if full, FAILURE otherwise.
  */
-int getNextId(Set *set);
-
-/*
- * destroySet
- * Efek   : membebaskan semua memori Set
+int setIsFull(Set *s);
+ 
+/**
+ * @brief Checks if the Set is empty.
+ * @param s Pointer to the Set.
+ * @return SUCCESS if empty, FAILURE otherwise.
  */
-void destroySet(Set *set);
+int setIsEmpty(Set *s);
 
+/**
+ * @brief Generates a random value based on LCG algorithms.
+ * @return LCG random integer.
+ */
+int LCG();
+
+/**
+ * @brief Gets an LCG random value within a specific range.
+ * @param range Maximum boundary.
+ * @return Random value in range.
+ */
+int getLCGRange(int range);
+
+/**
+ * @brief Replaces Set values according to LCG patterns.
+ * @param S Pointer to the Set.
+ */
+void webPageLCG(Set *S);
+ 
 #endif

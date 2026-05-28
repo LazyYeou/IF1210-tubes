@@ -2,80 +2,91 @@
 #define STACK_H
 
 #include "config.h"
+#include "types.h"
 
 /**
- * @brief Membentuk struct Stack untuk menyimpan riwayat navigasi (back/forward) dalam satu tab
- * 
+ * @brief Stack structure for storing URL navigation history (back/forward).
  */
 typedef struct {
-    char items[MAX_HISTORY_PER_TAB][MAX_URL_LEN];
-    int  top;  
-    int size;
+    WebPage *pages;
+    int top;  
+    int capacity;
 } Stack;
 
-
 /**
- * @brief Inisialisasi Stack kosong, top = -1 dan size = 0
- * 
- * @param stack pointer ke Stack yang akan diinisialisasi
+ * @brief Initializes a dynamically allocated Stack.
+ * @param stack Pointer to the Stack.
+ * @param capacity Maximum capacity for the Stack.
  */
-void initStack(Stack *stack);
+void initStack(Stack *stack, int capacity);
 
 /**
- * @brief Cek apakah stack kosong 
- * 
- * @param stack pointer ke Stack yang akan dicek
- * @return int 1 jika kosong, 0 jika tidak 
+ * @brief Frees the memory used by a Stack.
+ * @param stack Pointer to the Stack.
+ */
+void deinitStack(Stack *stack);
+
+/**
+ * @brief Checks if the Stack is empty.
+ * @param stack Pointer to the Stack.
+ * @return SUCCESS if empty, FAILURE otherwise.
  */
 int isStackEmpty(Stack *stack);
 
 /**
- * @brief Cek apakah stack penuh 
- * 
- * @param stack pointer ke Stack yang akan dicek
- * @return int 1 jika penuh, 0 jika tidak 
+ * @brief Checks if the Stack is full.
+ * @param stack Pointer to the Stack.
+ * @return SUCCESS if full, FAILURE otherwise.
  */
 int isStackFull(Stack *stack);
 
 /**
- * @brief Menghitung jumlah elemen dalam stack
- * 
- * @param stack pointer ke Stack yang akan dihitung
- * @return int jumlah elemen dalam stack
+ * @brief Gets the number of elements in the Stack.
+ * @param stack Pointer to the Stack.
+ * @return Element count.
  */
 int stackSize(Stack *stack);
 
 /**
- * @brief Menambahkan URL baru ke stack, jika tidak penuh
- * 
- * @param stack pointer ke Stack yang akan dikosongkan
- * @param url URL yang akan ditambahkan ke stack
- * @return 1 jika berhasil, 0 jika stack penuh
+ * @brief Pushes a new URL into the Stack, provided it is not full.
+ * @param stack Pointer to the Stack.
+ * @param url The URL string to push.
+ * @return SUCCESS on success, FAILURE if full.
  */
 int pushStack(Stack *stack, const char *url);
 
 /**
- * @brief Menghapus URL paling atas dari stack, jika tidak kosong
- * 
- * @param stack pointer ke Stack yang akan dikosongkan
- * @return int 1 jika berhasil, 0 jika stack kosong
+ * @brief Pops the top URL from the Stack.
+ * @param stack Pointer to the Stack.
+ * @param url Buffer to store the popped URL.
+ * @return SUCCESS on success, FAILURE if empty.
  */
-int popStack(Stack *stack);
+int popStack(Stack *stack, char *url);
 
 /**
- * @brief Mengambil address URL paling atas dari stack tanpa mengubah stack
- * 
- * @param stack pointer ke Stack yang akan dicek
- * @return const char* pointer ke URL paling atas, NULL jika stack kosong
+ * @brief Retrieves the top URL string from the Stack without modifying it.
+ * @param stack Pointer to the Stack.
+ * @return Pointer to the URL string, or NULL if empty.
  */
 const char *peekStack(Stack *stack);
 
 /**
- * @brief Mengosongkan stack, set top = -1 dan size = 0
- * 
- * @param stack pointer ke Stack yang akan dikosongkan
+ * @brief Clears all elements from the Stack.
+ * @param stack Pointer to the Stack.
  */
 void clearStack(Stack *stack);
 
+/**
+ * @brief Removes all occurrences of a specific URL from the Stack.
+ * @param s Pointer to the Stack.
+ * @param url The URL string to remove.
+ */
+void stackPurge(Stack *s, const char *url);
+
+/**
+ * @brief Removes any entries in the Stack that have empty URLs by shifting.
+ * @param s Pointer to the Stack.
+ */
+void stackPurgeEmpty(Stack *s);
 
 #endif

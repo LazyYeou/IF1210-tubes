@@ -1,73 +1,66 @@
 #ifndef TAB_H
 #define TAB_H
 
-#include "stack.h"
+#include "../header/stack.h"
+#include "config.h"
 
-/*
- * Struct: Tab
- * Satu tab browser dengan riwayat navigasi sendiri
+/**
+ * @brief Tab structure storing back/forward histories and current state.
  */
 typedef struct {
-    char  name[MAX_TAB_NAME_LEN];   /* "TAB1", "TAB2", dst */
-    Stack backStack;                /* riwayat halaman sebelumnya */
-    Stack forwardStack;             /* riwayat forward setelah back */
-    char  currentUrl[MAX_URL_LEN];  /* URL yang sedang dibuka, "" jika belum ada */
-    int   hasPage;                  /* 1 jika sedang membuka halaman */
+    char name[MAX_TAB_NAME_LEN];
+    Stack backStack;
+    Stack forwardStack;
+    char url[MAX_URL_LEN];
+    int isOpenPage;
 } Tab;
 
-/* --- Operasi Tab --- */
-
-/*
- * createTab
- * Input  : nama tab (misal "TAB1")
- * Output : Tab baru dengan kedua stack kosong
+/**
+ * @brief Creates a new Tab with dynamically allocated stacks.
+ * @param name The display name for the Tab.
+ * @param stackCapacity The maximum stack capacity.
+ * @return The initialized Tab instance.
  */
-Tab createTab(const char *name);
+Tab tabCreate(const char *name, int stackCapacity);
 
-/*
- * tabOpenPage
- * Input  : tab*, url yang dibuka
- * Efek   : push currentUrl ke backStack (jika ada),
- *          kosongkan forwardStack,
- *          set currentUrl = url baru
+/**
+ * @brief Frees internal stack resources of a Tab.
+ * @param tab Pointer to the Tab.
+ */
+void tabDeinit(Tab *tab);
+
+/**
+ * @brief Opens a new page URL in the specified Tab.
+ * @param tab Pointer to the Tab.
+ * @param url The target URL string.
  */
 void tabOpenPage(Tab *tab, const char *url);
 
-/*
- * tabGoBack
- * Input  : tab*, buffer output untuk URL tujuan
- * Output : SUCCESS / FAILURE (jika backStack kosong)
- * Efek   : push currentUrl ke forwardStack,
- *          pop dari backStack → currentUrl baru
+/**
+ * @brief Navigates the Tab backwards in history.
+ * @param tab Pointer to the Tab.
+ * @return SUCCESS on success, FAILURE if backStack is empty.
  */
-int tabGoBack(Tab *tab, char *outUrl);
+int tabBackward(Tab *tab);
 
-/*
- * tabGoForward
- * Input  : tab*, buffer output untuk URL tujuan
- * Output : SUCCESS / FAILURE (jika forwardStack kosong)
- * Efek   : push currentUrl ke backStack,
- *          pop dari forwardStack → currentUrl baru
+/**
+ * @brief Navigates the Tab forwards in history.
+ * @param tab Pointer to the Tab.
+ * @return SUCCESS on success, FAILURE if forwardStack is empty.
  */
-int tabGoForward(Tab *tab, char *outUrl);
+int tabForward(Tab *tab);
 
-/*
- * tabCanGoBack
- * Output : 1 jika backStack tidak kosong
- */
-int tabCanGoBack(Tab *tab);
-
-/*
- * tabCanGoForward
- * Output : 1 jika forwardStack tidak kosong
- */
-int tabCanGoForward(Tab *tab);
-
-/*
- * tabGetHistorySize
- * Output : total panjang riwayat
- *          (backStack.size + 1 jika ada currentUrl + forwardStack.size)
+/**
+ * @brief Retrieves the total size of the Tab history.
+ * @param tab Pointer to the Tab.
+ * @return Size count.
  */
 int tabGetHistorySize(Tab *tab);
+
+/**
+ * @brief Prints or processes the history of a given Tab.
+ * @param tab Pointer to the Tab.
+ */
+void getTabHistory(Tab *tab);
 
 #endif

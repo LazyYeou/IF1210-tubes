@@ -1,160 +1,163 @@
 #ifndef LIST_H
 #define LIST_H
 
+/**
+ * @brief Element type for the list.
+ */
 typedef int ElType;
 
-#define IDX_UNDEF  -1   /* nanti disesuain lagi dengan config.h yang bakal dibikin setelah plan developemntnya sudah mateng, sementara value aja langsung */
+#define IDX_UNDEF  -1
+#define LIST_CAPACITY  100
 
-#define LIST_CAPACITY  100  /* Nanti akan ditetapin lagi setelah plan baru*/
-
+/**
+ * @brief A basic array-based list structure.
+ */
 typedef struct {
     ElType contents[LIST_CAPACITY];
     int nEff;
 } List;
 
-/* ===== KONSTRUKTOR ===== */
+/**
+ * @brief Initializes an empty List.
+ * @param l Pointer to the List to create.
+ */
 void CreateList(List *l);
 
-/* ===== SELEKTOR ===== */
-/*
- * isEmpty
- * Prekondisi : l terdefinisi
- * Return     : 1 jika nEff == 0, 0 jika tidak
+/**
+ * @brief Checks if the list is empty.
+ * @param l The list to check.
+ * @return SUCCESS if empty, FAILURE otherwise.
  */
 int isEmpty(List l);
 
-/*
- * isFull
- * Return : 1 jika nEff == LIST_CAPACITY
+/**
+ * @brief Checks if the list is full.
+ * @param l The list to check.
+ * @return SUCCESS if full, FAILURE otherwise.
  */
 int isFull(List l);
 
-/*
- * length
- * Return : l.nEff (jumlah elemen efektif)
+/**
+ * @brief Gets the number of effective elements in the list.
+ * @param l The list to measure.
+ * @return The effective length.
  */
 int length(List l);
 
-/*
- * getElmt
- * Prekondisi : l tidak kosong, 0 <= i <= nEff-1
- * Return     : elemen list pada indeks lojik i
+/**
+ * @brief Gets the element at a specific logical index.
+ * @param l The list to retrieve from.
+ * @param i The logical index.
+ * @return The element at index i.
  */
 ElType getElmt(List l, int i);
 
-/*
- * isIdxValid
- * Return : 1 jika 0 <= i <= LIST_CAPACITY-1
+/**
+ * @brief Checks if a given index is within capacity limits.
+ * @param i The index to check.
+ * @return SUCCESS if valid, FAILURE otherwise.
  */
-int isIdxValid(List l, int i);
+int isIdxValid(int i);
 
-/*
- * isIdxEff
- * Return : 1 jika 0 <= i <= nEff-1
+/**
+ * @brief Checks if a given index is within effective elements limits.
+ * @param l The list to check against.
+ * @param i The index to check.
+ * @return SUCCESS if valid and effective, FAILURE otherwise.
  */
 int isIdxEff(List l, int i);
 
-/*
- * setElmt
- * Prekondisi : l tidak kosong, 0 <= i <= nEff-1
- * F.S.       : elemen ke-i bernilai v
+/**
+ * @brief Sets the value of an element at a specific logical index.
+ * @param l Pointer to the list.
+ * @param i The index to update.
+ * @param v The new value.
  */
 void setElmt(List *l, int i, ElType v);
 
-
-/* ==== OPERASI PENCARIAN / ARRAY SEARCHING ====*/
-
-/*
- * indexOf — linear search
- * Prekondisi : l, x terdefinisi
- * Return     : indeks elemen pertama yang bernilai x,
- *              IDX_UNDEF jika tidak ada
+/**
+ * @brief Searches linearly for an element in the list.
+ * @param l The list to search.
+ * @param x The element to find.
+ * @return The index of the element if found, IDX_UNDEF otherwise.
  */
 int indexOf(List l, ElType x);
 
-/*
- * binarySearch — HARUS dipakai setelah sortAscending
- * Prekondisi : list sudah terurut ascending
- * Return     : indeks elemen x, IDX_UNDEF jika tidak ada
+/**
+ * @brief Performs a binary search on a sorted list.
+ * @param l The list to search (must be sorted ascending).
+ * @param x The element to find.
+ * @return The index of the element if found, IDX_UNDEF otherwise.
  */
 int binarySearch(List l, ElType x);
 
-
-/* ==== OPERASI INSERT/DELETE KE ARRAY ====*/
-
-/*
- * insertFirst
- * I.S. : l terdefinisi, mungkin kosong, belum penuh
- * F.S. : x menjadi elemen pertama, elemen lama bergeser kanan
+/**
+ * @brief Inserts an element at the beginning of the list.
+ * @param l Pointer to the list.
+ * @param x The element to insert.
  */
 void insertFirst(List *l, ElType x);
 
-/*
- * insertAt
- * I.S. : l terdefinisi, tidak kosong, belum penuh
- *        idx merupakan indeks lojik yang valid (0..nEff)
- * F.S. : x disisipkan pada indeks idx, elemen setelahnya geser kanan
+/**
+ * @brief Inserts an element at a specific index in the list.
+ * @param l Pointer to the list.
+ * @param x The element to insert.
+ * @param idx The index where insertion will occur.
  */
 void insertAt(List *l, ElType x, int idx);
 
-/*
- * insertLast
- * I.S. : l terdefinisi, mungkin kosong, belum penuh
- * F.S. : x menjadi elemen terakhir
- * Catatan: operasi paling sering dipakai untuk tubes (append)
+/**
+ * @brief Inserts an element at the end of the list.
+ * @param l Pointer to the list.
+ * @param x The element to insert.
  */
 void insertLast(List *l, ElType x);
 
-/*
- * deleteFirst
- * I.S. : l tidak kosong
- * F.S. : e diisi elemen pertama, elemen pertama dihapus,
- *        elemen lain bergeser kiri
+/**
+ * @brief Deletes the first element of the list.
+ * @param l Pointer to the list.
+ * @param e Pointer to store the deleted element.
  */
 void deleteFirst(List *l, ElType *e);
 
-/*
- * deleteAt
- * I.S. : l tidak kosong, idx indeks lojik valid
- * F.S. : e diisi elemen ke-idx, elemen ke-idx dihapus,
- *        elemen setelahnya bergeser kiri
+/**
+ * @brief Deletes an element at a specific index in the list.
+ * @param l Pointer to the list.
+ * @param idx The index of the element to delete.
+ * @param e Pointer to store the deleted element.
  */
 void deleteAt(List *l, int idx, ElType *e);
 
-/*
- * deleteLast
- * I.S. : l tidak kosong
- * F.S. : e diisi elemen terakhir, elemen terakhir dihapus
+/**
+ * @brief Deletes the last element of the list.
+ * @param l Pointer to the list.
+ * @param e Pointer to store the deleted element.
  */
 void deleteLast(List *l, ElType *e);
 
-/* ==== OPERASI PENGGABUNGAN ARRAY ==== */
-/*
- * concat
- * Prekondisi : l1, l2 terdefinisi, mungkin kosong
- *              total elemen l1+l2 tidak melebihi LIST_CAPACITY
- * Return     : list baru hasil l1 diikuti l2
+/**
+ * @brief Concatenates two lists into a new one.
+ * @param l1 The first list.
+ * @param l2 The second list.
+ * @return A new concatenated List.
  */
 List concat(List l1, List l2);
 
-/*
- * clearList
- * F.S. : nEff = 0 (list dikosongkan)
+/**
+ * @brief Clears the entire list.
+ * @param l Pointer to the list to clear.
  */
 void clearList(List *l);
 
-
-/* ==== ARRAY SORTING ==== */
-
-/*
- * sortAscending
- * F.S. : elemen list terurut dari kecil ke besar
+/**
+ * @brief Sorts the list elements in ascending order.
+ * @param l Pointer to the list to sort.
  */
 void sortAscending(List *l);
 
-/*
- * sortDescending
- * F.S. : elemen list terurut dari besar ke kecil
+/**
+ * @brief Sorts the list elements in descending order.
+ * @param l Pointer to the list to sort.
  */
 void sortDescending(List *l);
 

@@ -1,139 +1,97 @@
 #include "../header/set.h"
-#include <stdlib.h>
 #include <string.h>
+#include <stdlib.h>
+#include "../header/config.h"
 
-Set createSet() {
-    Set s;
-
-    s.pages = createLinkedList();
-    s.size = 0;
-
-    return s;
+void setInit(Set *s, int capacity) {
+    s->capacity = capacity;
+    s->size = 0;
+    if (capacity > 0) {
+        s->data = (WebPage*) malloc(capacity * sizeof(WebPage));
+    } else {
+        s->data = NULL;
+    }
 }
 
-int insertPage(Set *set, Page page) {
-    if (isInSet(set, page.url)) {
+void setDeinit(Set *s) {
+    if (s->data != NULL) {
+        free(s->data);
+        s->data = NULL;
+    }
+    s->capacity = 0;
+    s->size = 0;
+}
+
+int setAdd(Set *s, WebPage page) {
+    if (s->size >= s->capacity) {
         return FAILURE;
     }
-
-    insertLast(&set->pages, page);
-    set->size++;
-
+    if (setContains(s, page.url)) {
+        return FAILURE;
+    }
+    s->data[s->size] = page;
+    s->size++;
     return SUCCESS;
 }
 
-int deletePage(Set *set, const char *url) {
-    Node *curr = set->pages.head;
-    int idx = 0;
-
-    while (curr != NULL) {
-        if (strcmp(curr->data.url, url) == 0) {
-
-            deleteAt(&set->pages, idx);
-            set->size--;
-
-            return SUCCESS;
+WebPage *setFind(Set *s, const char *url) {
+    int i;
+    for (i = 0; i < s->size; i++) {
+        if (strcmp(s->data[i].url, url) == 0) {
+            return &s->data[i];
         }
-
-        curr = curr->next;
-        idx++;
     }
-
-    return NOT_FOUND;
-}
-
-Page *findPage(Set *set, const char *url) {
-    Node *curr = set->pages.head;
-
-    while (curr != NULL) {
-
-        if (strcmp(curr->data.url, url) == 0) {
-            return &(curr->data);
-        }
-
-        curr = curr->next;
-    }
-
     return NULL;
 }
 
-Page *findPageById(Set *set, int id) {
-    Node *curr = set->pages.head;
-
-    while (curr != NULL) {
-
-        if (curr->data.id == id) {
-            return &(curr->data);
+WebPage *setFindById(Set *s, int id) {
+    int i;
+    for (i = 0; i < s->size; i++) {
+        if (s->data[i].id == id) {
+            return &s->data[i];
         }
-
-        curr = curr->next;
     }
-
     return NULL;
 }
 
-int isInSet(Set *set, const char *url) {
-    return (findPage(set, url) != NULL);
-}
-
-int updatePage(Set *set, const char *url, const char *newContent) {
-    Page *p = findPage(set, url);
-
-    if (p == NULL) {
-        return NOT_FOUND;
+int setRemove(Set *s, const char *url) {
+    int i;
+    int found_index = -1;
+    for (i = 0; i < s->size; i++) {
+        if (strcmp(s->data[i].url, url) == 0) {
+            found_index = i;
+            break;
+        }
     }
-
-    strcpy(p->content, newContent);
-
+    if (found_index == -1) {
+        return FAILURE;
+    }
+    for (i = found_index; i < s->size - 1; i++) {
+        s->data[i] = s->data[i + 1];
+    }
+    s->size--;
     return SUCCESS;
 }
 
-int getSetSize(Set *set) {
-    return set->size;
+int setContains(Set *s, const char *url) {
+    return setFind(s, url) != NULL;
 }
 
-Page *getPageAtIndex(Set *set, int index) {
-    Node *curr = set->pages.head;
-    int i = 0;
-
-    if (index < 0 || index >= set->size) {
+WebPage *setGet(Set *s, int index) {
+    if (index < 0 || index >= s->size) {
         return NULL;
     }
-
-    while (curr != NULL) {
-
-        if (i == index) {
-            return &(curr->data);
-        }
-
-        curr = curr->next;
-        i++;
-    }
-
-    return NULL;
+    return &s->data[index];
 }
 
-int getNextId(Set *set) {
-    Node *curr = set->pages.head;
-    int maxId = 0;
-
-    while (curr != NULL) {
-
-        if (curr->data.id > maxId) {
-            maxId = curr->data.id;
-        }
-
-        curr = curr->next;
-    }
-
-    return maxId + 1;
+int setSize(Set *s) {
+    return s->size;
 }
 
-void destroySet(Set *set) {
+int setIsFull(Set *s) {
+    return s->size >= s->capacity;
+}
 
-    while (!isLinkedListEmpty(set->pages)) {
-        deleteFirst(&set->pages);
-    }
-
-    set->size = 0;
+int setIsEmpty(Set *s) {
+    return s->size == 0;
 }

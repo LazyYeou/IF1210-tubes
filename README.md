@@ -5,15 +5,58 @@ Template Tugas Besar IF1210 Algoritma dan Pemrograman 1 2026
 ## Struktur Folder
 
 ```text
-.
-├── Makefile            # Instruksi kompilasi otomatis
-├── header/             # Tempat menyimpan semua file header (.h)
-│   └── tes.h
-├── src/                # Tempat menyimpan semua file sumber (.c)
-│   ├── main.c
-│   └── tes.c
-└── build/              # Folder output hasil kompilasi (otomatis dibuat)
-    └── alprog1         # Executable file (hasil build)
+├── config
+│   ├── config.txt
+│   ├── linked_pages.csv
+│   └── web_pages.csv
+├── doc
+│   └── IF1210_LaporanTB_MS1_K02-A.pdf
+├── header
+|   ├── advanced_search.h
+│   ├── browser_nav.h
+│   ├── config.h
+│   ├── download.h
+│   ├── file_parser.h
+│   ├── input_validation.h
+│   ├── list.h
+│   ├── load.h
+│   ├── map.h
+│   ├── matrix.h
+│   ├── page_management.h
+│   ├── queue.h
+│   ├── save.h
+│   ├── search.h
+│   ├── set.h
+│   ├── stack.h
+│   ├── tab.h
+│   ├── tab_list.h
+│   ├── types.h
+│   ├── web_engine.h
+│   └── web_graph.h
+├── Makefile
+├── README.md
+└── src
+    ├── advanced_search.c
+    ├── browser_nav.c
+    ├── download.c
+    ├── file_parser.c
+    ├── input_validation.c
+    ├── list.c
+    ├── load.c
+    ├── main.c
+    ├── map.c
+    ├── matrix.c
+    ├── page_management.c
+    ├── queue.c
+    ├── random_gen.c
+    ├── save.c
+    ├── search.c
+    ├── set.c
+    ├── stack.c
+    ├── tab.c
+    ├── tab_list.c
+    ├── web_engine.c
+    └── web_graph.c
 ```
 
 ## Persyaratan

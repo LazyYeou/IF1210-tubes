@@ -1,167 +1,235 @@
 #include "map.h"
 #include <string.h>
-#include <limits.h>
+#include <stdlib.h>
+#include "../header/config.h"
 
-Map createMap() {
-    Map m;
+// Function untuk generate hash dari key menggunakan algoritma DJB2
+static unsigned int hash(Map *m, const char *key) {
+    unsigned int h = 5381;
+    int c;
 
-    m.count = 0;
-    m.access_clock = 0;
-
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-        m.entries[i].valid = 0;
-        m.entries[i].access_order = 0;
-
-        m.entries[i].url[0] = '\0';
-        m.entries[i].content[0] = '\0';
+    while ((c = *key++)) {
+        h = ((h << 5) + h) + c;
     }
 
-    return m;
+    return h % m->capacity;
 }
 
-int cacheInsert(Map *map, const char *url, const char *content) {
+// Function untuk mencari index key pada hashmap
+static int mapFindIndex(Map *m, const char *key) {
+    unsigned int idx;
+    unsigned int start_idx;
 
-    /* cek apakah URL sudah ada */
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
+    idx = hash(m, key);
+    start_idx = idx;
+    // Linear probing
+    while (m->entries[idx].used) {
 
-        if (map->entries[i].valid &&
-            strcmp(map->entries[i].url, url) == 0) {
-
-            strcpy(map->entries[i].content, content);
-
-            map->access_clock++;
-            map->entries[i].access_order =
-                map->access_clock;
-
-            return SUCCESS;
+        // Jika key ditemukan
+        if (strcmp(m->entries[idx].key, key) == 0) {
+            return idx;
         }
-    }
-
-    int idx = -1;
-
-    /* cari slot kosong */
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (!map->entries[i].valid) {
-            idx = i;
+        // Geser ke index berikutnya
+        idx = (idx + 1) % m->capacity;
+        // Sudah muter satu tabel penuh
+        if (idx == start_idx) {
             break;
         }
     }
+    // Key tidak ditemukan
+    return -1;
+}
 
-    /* kalau penuh -> eviction */
-    if (idx == -1) {
-        idx = evictOne(map);
+// Inisialisasi map
+void mapInit(Map *m, int capacity) {
+    int i;
+
+    m->capacity = capacity;
+    m->size = 0;
+    m->insert_counter = 0;
+
+    if (capacity > 0) {
+        m->entries = (MapEntry*) malloc(capacity * sizeof(MapEntry));
+        for (i = 0; i < capacity; i++) {
+            m->entries[i].used = 0;
+            m->entries[i].order = 0;
+            m->entries[i].key[0] = '\0';
+            m->entries[i].value[0] = '\0';
+        }
     } else {
-        map->count++;
+        m->entries = NULL;
+    }
+}
+
+void mapDeinit(Map *m) {
+    if (m->entries != NULL) {
+        free(m->entries);
+        m->entries = NULL;
+    }
+    m->capacity = 0;
+    m->size = 0;
+    m->insert_counter = 0;
+}
+
+// Menambahkan key-value ke map
+int mapPut(Map *m, const char *key, const char *value) {
+
+    int existing_idx;
+    unsigned int idx;
+
+    // Cek apakah key sudah ada
+    existing_idx = mapFindIndex(m, key);
+
+    // Update value jika key sudah ada
+    if (existing_idx != -1) {
+
+        strncpy(
+            m->entries[existing_idx].value,
+            value,
+            MAX_CONTENT_LEN - 1
+        );
+
+        m->entries[existing_idx].value[MAX_CONTENT_LEN - 1] = '\0';
+
+        // Update order terbaru
+        m->entries[existing_idx].order = ++m->insert_counter;
+
+        return SUCCESS;
     }
 
-    strcpy(map->entries[idx].url, url);
-    strcpy(map->entries[idx].content, content);
+    // Jika penuh, hapus entry tertua
+    if (mapIsFull(m)) {
+        mapEvict(m);
+    }
 
-    map->entries[idx].valid = 1;
+    // Cari posisi berdasarkan hash
+    idx = hash(m, key);
 
-    map->access_clock++;
-    map->entries[idx].access_order =
-        map->access_clock;
+    // Linear probing jika collision
+    while (m->entries[idx].used) {
+        idx = (idx + 1) % m->capacity;
+    }
+
+    // Copy key
+    strncpy(
+        m->entries[idx].key,
+        key,
+        MAX_URL_LEN - 1
+    );
+
+    m->entries[idx].key[MAX_URL_LEN - 1] = '\0';
+
+    // Copy value
+    strncpy(
+        m->entries[idx].value,
+        value,
+        MAX_CONTENT_LEN - 1
+    );
+
+    m->entries[idx].value[MAX_CONTENT_LEN - 1] = '\0';
+
+    // Tandai slot terpakai
+    m->entries[idx].used = 1;
+
+    // Simpan urutan insert
+    m->entries[idx].order = ++m->insert_counter;
+
+    // Tambah size map
+    m->size++;
 
     return SUCCESS;
 }
 
-char *cacheGet(Map *map, const char *url) {
+// Mengambil value berdasarkan key
+char *mapGet(Map *m, const char *key) {
 
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
+    int idx;
 
-        if (map->entries[i].valid &&
-            strcmp(map->entries[i].url, url) == 0) {
+    idx = mapFindIndex(m, key);
 
-            map->access_clock++;
-
-            map->entries[i].access_order =
-                map->access_clock;
-
-            return map->entries[i].content;
-        }
+    // Jika ditemukan
+    if (idx != -1) {
+        return m->entries[idx].value;
     }
 
+    // Jika tidak ditemukan
     return NULL;
 }
 
-int cacheDelete(Map *map, const char *url) {
+// Menghapus key-value dari map
+int mapRemove(Map *m, const char *key) {
 
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
+    int idx;
 
-        if (map->entries[i].valid &&
-            strcmp(map->entries[i].url, url) == 0) {
+    idx = mapFindIndex(m, key);
 
-            map->entries[i].valid = 0;
+    // Key tidak ditemukan
+    if (idx == -1) {
+        return FAILURE;
+    }
 
-            map->count--;
+    // Kosongkan entry
+    m->entries[idx].used = 0;
+    m->entries[idx].order = 0;
 
-            return SUCCESS;
+    m->entries[idx].key[0] = '\0';
+    m->entries[idx].value[0] = '\0';
+
+    m->size--;
+
+    return SUCCESS;
+}
+
+// Mengecek apakah key ada
+int mapContains(Map *m, const char *key) {
+    return (mapFindIndex(m, key) != -1);
+}
+
+// Menghapus entry tertua
+void mapEvict(Map *m) {
+
+    int i;
+    int oldest_idx = -1;
+    int oldest_order = 0;
+
+    // Cari order paling kecil
+    for (i = 0; i < m->capacity; i++) {
+
+        if (m->entries[i].used) {
+
+            if (oldest_idx == -1 ||
+                m->entries[i].order < oldest_order) {
+
+                oldest_idx = i;
+                oldest_order = m->entries[i].order;
+            }
         }
     }
 
-    return NOT_FOUND;
+    // Hapus entry tertua
+    if (oldest_idx != -1) {
+
+        m->entries[oldest_idx].used = 0;
+        m->entries[oldest_idx].order = 0;
+
+        m->entries[oldest_idx].key[0] = '\0';
+        m->entries[oldest_idx].value[0] = '\0';
+
+        m->size--;
+    }
 }
 
-int isCached(Map *map, const char *url) {
-
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (map->entries[i].valid &&
-            strcmp(map->entries[i].url, url) == 0) {
-
-            return 1;
-        }
-    }
-
-    return 0;
+// Mengembalikan jumlah elemen pada map
+int mapSize(Map *m) {
+    return m->size;
 }
 
-int isMapFull(Map *map) {
-
-    return (map->count >= CACHE_MAX_AMOUNT);
+// Mengecek apakah map penuh
+int mapIsFull(Map *m) {
+    return (m->size >= m->capacity);
 }
 
-int evictOne(Map *map) {
-
-    int idx = -1;
-    int minAccess = INT_MAX;
-
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        if (map->entries[i].valid &&
-            map->entries[i].access_order < minAccess) {
-
-            minAccess =
-                map->entries[i].access_order;
-
-            idx = i;
-        }
-    }
-
-    if (idx != -1) {
-
-        map->entries[idx].valid = 0;
-    }
-
-    return idx;
-}
-
-void clearMap(Map *map) {
-
-    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
-
-        map->entries[i].valid = 0;
-
-        map->entries[i].access_order = 0;
-
-        map->entries[i].url[0] = '\0';
-
-        map->entries[i].content[0] = '\0';
-    }
-
-    map->count = 0;
-
-    map->access_clock = 0;
+// Mengecek apakah map kosong
+int mapIsEmpty(Map *m) {
+    return (m->size == 0);
 }
