@@ -65,16 +65,18 @@ void loadData(BrowserState *state) {
 
 void printBanner() {
     printf("\n");
-    printf(" +-----------------------------------------------------------------+\n");
-    printf(" |                                                                 |\n");
-    printf(" |          __________  ____ _       _______ __________            |\n");
-    printf(" |          / ____/ __ \\/ __ \\ |     / / ___// ____/ __ \\          |\n");
-    printf(" |         / /   / /_/ / / / / | /| / /\\__ \\/ __/ / /_/ /          |\n");
-    printf(" |        / /___/ _, _/ /_/ /| |/ |/ /___/ / /___/ _, _/           |\n");
-    printf(" |        \\____/_/ |_|\\____/ |__/|__//____/_____/_/ |_|            |\n");
-    printf(" |                                                                 |\n");
-    printf(" |                                                                 |\n");
-    printf(" +-----------------------------------------------------------------+\n\n");
+printf("+------------------------------------------------------+\n");
+    printf("|                                                      |\n");
+    printf("|   _   _   _____   ___  _    _  _____  _____  ______  |\n");
+    printf("|  | \\ | | /  ___| / _ \\| |  | |/  ___||  ___| | ___ \\ |\n");
+    printf("|  |  \\| | | |  _ / /_\\ \\ |  | |\\ `--. | |__   | |_/ / |\n");
+    printf("|  | . ` | | | |_||  _  | |/\\| | `--. \\|  __|  |    /  |\n");
+    printf("|  | |\\  | | |__| | | | \\  /\\  //\\__/ /| |___  | |\\ \\  |\n");
+    printf("|  \\_| \\_/  \\____/\\_| |_/\\/  \\/ \\____/ \\____/  \\_| \\_| |\n");
+    printf("|                                                     |\n");            
+    printf("|                 Browser aseli Ngawi                  |\n");            
+    printf("|                                                      |\n");
+    printf("+------------------------------------------------------+\n");
     printf("   Type 'help' to see the list of available commands.\n\n");
 }
 
@@ -343,7 +345,7 @@ void runSimulator(BrowserState *state) {
         char *arg = strtok(NULL, " \n");
 
         if (strcmp(cmd, "exit") == 0) {
-            printf("[SYSTEM] Closing Browser. Goodbye!\n");
+            printf("[SYSTEM] Closing Browser\n");
             break;
         } 
         

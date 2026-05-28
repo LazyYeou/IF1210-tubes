@@ -11,7 +11,7 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
 
     // Pengecekan di cache
     if (mapContains(cache, urlTarget)) {
-        printf("[Status: Cache-Hit] Mengambil data dari cache...\n\n");
+        printf("[Status: Cache-Hit] getting data from cache...\n\n");
         char *content = mapGet(cache, urlTarget);
         printf("%s\n\n", content);
         isFound = 1;
@@ -23,7 +23,7 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
     }
 
     else if (setContains(db, urlTarget)) {
-        printf("[Status: Cache-Miss] Mengambil data dari database...\n\n");
+        printf("[Status: Cache-Miss] getting data from database...\n\n");
         WebPage *page = setFind(db, urlTarget);
         if (page != NULL) {
             printf("%s\n\n", page->content);
@@ -33,7 +33,7 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
         }
     }
     else {
-        printf("404 Not Found! Halaman tak ditemukan\n");
+        printf("404 Not Found! Page not found\n");
         return;
     }
 
@@ -56,7 +56,7 @@ void openPage(Tab *currentTab, const char *urlTarget, Map *cache, Set *db, Matri
         }
 
         if (nomorUrut == 1) {
-            printf("Tidak ada tautan ke halaman lain. \n");
+            printf("No linked pages.\n");
         }
     }
 }

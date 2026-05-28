@@ -28,7 +28,7 @@ void tabListDeinit(TabList *list) {
 
 int tabListAppend(TabList *list, TabNode *node){
     if (list->size >= list->capacity){
-        printf("TIDAK BISA MENAMBAHKAN, JUMLAH TAB SUDAH MAX");
+        printf("Cant add new tab, max capacity reached");
         return FAILURE;
     }
 
@@ -51,10 +51,10 @@ int tabListAppend(TabList *list, TabNode *node){
 
 int tabListRemoveCurrent(TabList *list){
     if (list->size == 1){
-        printf("JUMLAH TAB 1 TIDAK BISA MENGHAPUS");
+        printf("Cant remove the last tab");
         return FAILURE;
     } else if (list->size <= 0) {
-        printf("TIDAK ADA TAB YANG BISA DIHAPUS");
+        printf("No tabs to remove");
         return FAILURE;
     }
     

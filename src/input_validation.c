@@ -59,8 +59,8 @@ int isValidUrl(const char *url) {
 int isValidNumber(const char *numberString) {
     int len = strlen(numberString);
 
-    // maksimal 6 digit panjang numberString
-    if (len == 0 || len > 6) return FAILURE;
+    // max 3 digit panjang numberString
+    if (len == 0 || len > 3) return FAILURE;
 
     // cek apakah numberString sudah valid per digitnya
     for (int i = 0; i < len; i++) {

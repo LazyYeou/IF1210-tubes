@@ -29,7 +29,7 @@ void tabOpenPage(Tab *tab, const char *url){
 
 int tabBackward(Tab *tab){
     if(isStackEmpty(&tab->backStack)){
-        printf("TIDAK BISA BACKWARD\n");
+        printf("Cant go backward\n");
         return FAILURE;
     }
 
@@ -40,7 +40,7 @@ int tabBackward(Tab *tab){
 
 int tabForward(Tab *tab){
     if(isStackEmpty(&tab->forwardStack)){
-        printf("TIDAK BISA FORWARD\n");
+        printf("Cant go forward\n");
         return FAILURE;
     }
 
@@ -52,19 +52,19 @@ int tabForward(Tab *tab){
 void getTabHistory(Tab *tab){
     int index = 0;
 
-    // 1. Back stack (dari elemen terbawah/0 ke elemen teratas/top)
+    // Back stack (dari elemen terbawah/0 ke elemen teratas/top)
     for (int i = 0; i <= tab->backStack.top; i++) {
         printf("[%d] %s\n", index++, tab->backStack.pages[i].url);
     }
 
-    // 2. Current URL
+    // Current URL
     if (strlen(tab->url) > 0) {
         printf("[%d] %s <- YOU ARE HERE\n", index++, tab->url);
     } else {
-        printf("[%d] KOSONG <- YOU ARE HERE\n", index++);
+        printf("[%d] Empty <- YOU ARE HERE\n", index++);
     }
 
-    // 3. Forward stack (dari elemen teratas/top turun ke elemen terbawah/0)
+    //Forward stack (dari elemen teratas/top turun ke elemen terbawah/0)
     for (int i = tab->forwardStack.top; i >= 0; i--) {
         printf("[%d] %s\n", index++, tab->forwardStack.pages[i].url);
     }

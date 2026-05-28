@@ -24,7 +24,7 @@ void replace_newline_literal(char *str) {
 int parseWebPages(const char *filename, Set *db) {
     FILE *file = fopen(filename, "r");
     if (!file) {
-        printf("ERROR: Gagal membuka file %s\n", filename);
+        printf("ERROR: Failed to open file %s\n", filename);
         return FAILURE;
     }
 
@@ -88,7 +88,7 @@ int parseWebPages(const char *filename, Set *db) {
 int parseLinkedPages(const char *filename, Matrix *graph) {
     FILE *file = fopen(filename, "r");
     if (!file) {
-        printf("ERROR: Gagal membuka file %s\n", filename);
+        printf("ERROR: Failed to open file %s\n", filename);
         return FAILURE;
     }
 
@@ -121,7 +121,7 @@ int parseLinkedPages(const char *filename, Matrix *graph) {
 int parseConfig(const char *filename, struct BrowserState *state) {
     FILE *file = fopen(filename, "r");
     if (!file) {
-        printf("ERROR: Gagal membuka file %s\n", filename);
+        printf("ERROR: Failed to open file %s\n", filename);
         return FAILURE;
     }
 

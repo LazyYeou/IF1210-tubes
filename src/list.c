@@ -2,12 +2,10 @@
 #include <stdio.h>
 #include "../header/config.h"
 
-/* ===== KONSTRUKTOR ===== */
 void CreateList(List *l) {
     l->nEff = 0;
 }
 
-/* ===== SELEKTOR ===== */
 int isEmpty(List l) {
     return (l.nEff == 0) ? SUCCESS : FAILURE;
 }

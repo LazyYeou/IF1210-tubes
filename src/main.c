@@ -8,7 +8,7 @@ int main(int argc, char *argv[]) {
 
     initBrowserState(&state);
     if (loadFromFolder(initial_folder, &state) == FAILURE) {
-        printf("[SYSTEM] Initial load from %s failed..\n", initial_folder);
+        printf("Initial load from %s failed..\n", initial_folder);
     }
     
     printBanner();
