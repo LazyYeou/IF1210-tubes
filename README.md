@@ -12,6 +12,7 @@ Template Tugas Besar IF1210 Algoritma dan Pemrograman 1 2026
 ├── doc
 │   └── IF1210_LaporanTB_MS1_K02-A.pdf
 ├── header
+|   ├── advanced_search.h
 │   ├── browser_nav.h
 │   ├── config.h
 │   ├── download.h
@@ -35,6 +36,7 @@ Template Tugas Besar IF1210 Algoritma dan Pemrograman 1 2026
 ├── Makefile
 ├── README.md
 └── src
+    ├── advanced_search.c
     ├── browser_nav.c
     ├── download.c
     ├── file_parser.c

@@ -1,4 +1,4 @@
-#include "search.h"
+#include "../header/search.h"
 #include <stdio.h>
 #include <string.h>
 
