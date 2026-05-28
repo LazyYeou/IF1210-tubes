@@ -52,7 +52,8 @@ NGOWSER (Ngawi Browser) adalah sebuah proyek yang bertujuan untuk mengembangkan 
 │ ├── linked_pages.csv
 │ └── web_pages.csv
 ├── doc
-│ └── IF1210_LaporanTB_MS1_K02-A.pdf
+| ├── IF1210_LaporanTB_MS1_K02-A.pdf
+│ └── IF1210_LaporanTB_MS2_K02-A.pdf
 ├── header
 | ├── advanced_search.h
 │ ├── browser_nav.h
