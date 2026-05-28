@@ -1,6 +1,7 @@
 #include "../header/set.h"
 #include <string.h>
 #include <stdlib.h>
+#include "../header/config.h"
 
 void setInit(Set *s, int capacity) {
     s->capacity = capacity;
@@ -23,14 +24,14 @@ void setDeinit(Set *s) {
 
 int setAdd(Set *s, WebPage page) {
     if (s->size >= s->capacity) {
-        return 0;
+        return FAILURE;
     }
     if (setContains(s, page.url)) {
-        return 0;
+        return FAILURE;
     }
     s->data[s->size] = page;
     s->size++;
-    return 1;
+    return SUCCESS;
 }
 
 WebPage *setFind(Set *s, const char *url) {
@@ -63,13 +64,13 @@ int setRemove(Set *s, const char *url) {
         }
     }
     if (found_index == -1) {
-        return 0;
+        return FAILURE;
     }
     for (i = found_index; i < s->size - 1; i++) {
         s->data[i] = s->data[i + 1];
     }
     s->size--;
-    return 1;
+    return SUCCESS;
 }
 
 int setContains(Set *s, const char *url) {

@@ -1,5 +1,6 @@
 #include "../header/matrix.h"
 #include <stdlib.h>
+#include "../header/config.h"
 
 void matrixInit(Matrix *m, int capacity) {
     int i, j;
@@ -37,34 +38,34 @@ int matrixIsValidId(Matrix *m, int id) {
 
 int matrixAddEdge(Matrix *m, int id_src, int id_dst) {
     if (!matrixIsValidId(m, id_src) || !matrixIsValidId(m, id_dst)) {
-        return 0;
+        return FAILURE;
     }
     m->data[id_src][id_dst] = 1;
-    return 1;
+    return SUCCESS;
 }
 int matrixRemoveEdge(Matrix *m, int id_src, int id_dst) {
     if (!matrixIsValidId(m, id_src) || !matrixIsValidId(m, id_dst)) {
-        return 0;
+        return FAILURE;
     }
     m->data[id_src][id_dst] = 0;
-    return 1;
+    return SUCCESS;
 }
 
 int matrixRemoveNode(Matrix *m, int id) {
     int i;
     if (!matrixIsValidId(m, id)) {
-        return 0;
+        return FAILURE;
     }
     for (i = 0; i < m->capacity; i++) {
         m->data[id][i] = 0;
         m->data[i][id] = 0;
     }
-    return 1;
+    return SUCCESS;
 }
 
 int matrixHasEdge(Matrix *m, int id_src, int id_dst) {
     if (!matrixIsValidId(m, id_src) || !matrixIsValidId(m, id_dst)) {
-        return 0;
+        return FAILURE;
     }
     return m->data[id_src][id_dst];
 }
@@ -73,7 +74,7 @@ int matrixGetLinked(Matrix *m, int id_src, int *result) {
     int i;
     int count = 0;
     if (!matrixIsValidId(m, id_src)) {
-        return 0;
+        return FAILURE;
     }
     for (i = 0; i < m->capacity; i++) {
         if (m->data[id_src][i] == 1) {

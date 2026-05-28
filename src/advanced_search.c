@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../header/advanced_search.h"
+#include "../header/config.h"
 
 char toLower(char c) {
     if (c >= 'A' && c <= 'Z') {
@@ -10,8 +11,8 @@ char toLower(char c) {
 }
 
 int isSubstringCI(const char *text, const char *query) {
-    if (query[0] == '\0') return 1;
-    if (text == NULL) return 0;
+    if (query[0] == '\0') return SUCCESS;
+    if (text == NULL) return FAILURE;
 
     for (int i = 0; text[i] != '\0'; i++) {
         int j = 0;
@@ -22,10 +23,10 @@ int isSubstringCI(const char *text, const char *query) {
         }
         
         if (query[j] == '\0') {
-            return 1;
+            return SUCCESS;
         }
     }
-    return 0;
+    return FAILURE;
 }
 
 void advanced_search_pages(const Set *s, const char *query) {

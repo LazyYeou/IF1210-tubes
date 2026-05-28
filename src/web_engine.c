@@ -66,14 +66,15 @@ void loadData(BrowserState *state) {
 void printBanner() {
     printf("\n");
     printf(" +-----------------------------------------------------------------+\n");
-    printf(" |  ____                                     ____  _               |\n");
-    printf(" | | __ ) _ __ _____      _____  ___ _ __   / ___|(_)_ __ ___      |\n");
-    printf(" | |  _ \\| '__/ _ \\ \\ /\\ / / __|/ _ \\ '__|  \\___ \\| | '_ ` _ \\     |\n");
-    printf(" | | |_) | | | (_) \\ V  V /\\__ \\  __/ |      ___) | | | | | | |    |\n");
-    printf(" | |____/|_|  \\___/ \\_/\\_/ |___/\\___|_|     |____/|_|_| |_| |_|    |\n");
     printf(" |                                                                 |\n");
-    printf(" |                   -- BROWSER SIMULATOR 2026 --                  |\n");
-    printf(" +-----------------------------------------------------------------+\n");
+    printf(" |          __________  ____ _       _______ __________            |\n");
+    printf(" |          / ____/ __ \\/ __ \\ |     / / ___// ____/ __ \\          |\n");
+    printf(" |         / /   / /_/ / / / / | /| / /\\__ \\/ __/ / /_/ /          |\n");
+    printf(" |        / /___/ _, _/ /_/ /| |/ |/ /___/ / /___/ _, _/           |\n");
+    printf(" |        \\____/_/ |_|\\____/ |__/|__//____/_____/_/ |_|            |\n");
+    printf(" |                                                                 |\n");
+    printf(" |                                                                 |\n");
+    printf(" +-----------------------------------------------------------------+\n\n");
     printf("   Type 'help' to see the list of available commands.\n\n");
 }
 
@@ -149,7 +150,7 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
     else {
         if (strcmp(cmd, "help") == 0) {
             printf("\n--- MAIN MENU COMMANDS ---\n");
-            printf("lcg                        : Show 5 random web pages\n");
+            printf("discover                        : Show 5 random web pages\n");
             printf("search <query>             : Search for web pages in database\n");
             printf("open <url>                 : Open a web URL (F03)\n");
             printf("view_tab_history           : View history of the current tab\n");
@@ -170,8 +171,8 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
             printf("load <folder>/             : Load new data from folder\n");
             printf("exit                       : Quit the simulator\n");
         }
-        else if (strcmp(cmd, "lcg") == 0) {
-            printf("\n[LCG] Random Web Recommendations:\n");
+        else if (strcmp(cmd, "discover") == 0) {
+            printf("\nDiscover Random Web Recommendations:\n");
             webPageLCG(&state->db);
         }
         else if (strcmp(cmd, "search") == 0) {
@@ -327,7 +328,7 @@ void runSimulator(BrowserState *state) {
         if (activeTab->isOpenPage) {
             printf(" [ VIEWING: %-15s | CMD: home, back, forward, openlinked ]\n", activeTab->url);
         } else {
-            printf(" [ MAIN MENU | TAB: %-10s | ADDR: %-25s ]\n", 
+            printf(" [ MAIN MENU | TAB: %-10s | URL: %-25s ]\n", 
                    activeTab->name, 
                    strlen(activeTab->url) > 0 ? activeTab->url : "(Empty)");
         }

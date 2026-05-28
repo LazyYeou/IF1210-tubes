@@ -1,6 +1,7 @@
 #include "../header/stack.h"
 #include <string.h>
 #include <stdlib.h>
+#include "../header/config.h"
 
 void initStack(Stack *stack, int capacity){
     stack->top = -1;
@@ -35,20 +36,20 @@ int stackSize(Stack *stack){
 
 int pushStack(Stack *stack, const char *url){
     if(isStackFull(stack)){
-        return 0;
+        return FAILURE;
     }
     strcpy(stack->pages[++stack->top].url, url); 
     // stack->pages[++stack->top].url = url;
-    return 1;
+    return SUCCESS;
 }
 
 int popStack(Stack *stack, char *url){
     if(isStackEmpty(stack)){
-        return 0;
+        return FAILURE;
     }
     strcpy(url, stack->pages[stack->top].url);
     stack->top--;
-    return 1;
+    return SUCCESS;
 }
 
 const char *peekStack(Stack *stack){

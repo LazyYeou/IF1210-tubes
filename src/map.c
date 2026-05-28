@@ -1,6 +1,7 @@
 #include "../header/map.h"
 #include <string.h>
 #include <stdlib.h>
+#include "../header/config.h"
 
 // Function untuk generate hash dari key menggunakan algoritma DJB2
 static unsigned int hash(Map *m, const char *key) {
@@ -93,7 +94,7 @@ int mapPut(Map *m, const char *key, const char *value) {
         // Update order terbaru
         m->entries[existing_idx].order = ++m->insert_counter;
 
-        return 1;
+        return SUCCESS;
     }
 
     // Jika penuh, hapus entry tertua
@@ -136,7 +137,7 @@ int mapPut(Map *m, const char *key, const char *value) {
     // Tambah size map
     m->size++;
 
-    return 1;
+    return SUCCESS;
 }
 
 // Mengambil value berdasarkan key
@@ -164,7 +165,7 @@ int mapRemove(Map *m, const char *key) {
 
     // Key tidak ditemukan
     if (idx == -1) {
-        return 0;
+        return FAILURE;
     }
 
     // Kosongkan entry
@@ -176,7 +177,7 @@ int mapRemove(Map *m, const char *key) {
 
     m->size--;
 
-    return 1;
+    return SUCCESS;
 }
 
 // Mengecek apakah key ada

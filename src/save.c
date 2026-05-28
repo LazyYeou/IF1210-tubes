@@ -96,11 +96,12 @@ int saveState(const char *folder, BrowserState *state) {
     if (!f) return FAILURE;
 
     // capacity 
-    fprintf(f, "%d %d %d %d\n", 
+    fprintf(f, "%d %d %d %d %d\n", 
             state->cache.capacity, 
             state->tabs.capacity, 
             state->downloadQueue.capacity, 
-            state->db.capacity);
+            state->db.capacity,
+            state->bookmarks.capacity);
 
     //tab info handler
     int active_tab_idx = 1;
