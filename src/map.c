@@ -1,5 +1,6 @@
 #include "map.h"
 #include <string.h>
+#include <limits.h>
 
 Map createMap() {
     Map m;
@@ -9,6 +10,10 @@ Map createMap() {
 
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
         m.entries[i].valid = 0;
+        m.entries[i].access_order = 0;
+
+        m.entries[i].url[0] = '\0';
+        m.entries[i].content[0] = '\0';
     }
 
     return m;
@@ -16,6 +21,7 @@ Map createMap() {
 
 int cacheInsert(Map *map, const char *url, const char *content) {
 
+    /* cek apakah URL sudah ada */
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
 
         if (map->entries[i].valid &&
@@ -24,7 +30,8 @@ int cacheInsert(Map *map, const char *url, const char *content) {
             strcpy(map->entries[i].content, content);
 
             map->access_clock++;
-            map->entries[i].access_order = map->access_clock;
+            map->entries[i].access_order =
+                map->access_clock;
 
             return SUCCESS;
         }
@@ -32,6 +39,7 @@ int cacheInsert(Map *map, const char *url, const char *content) {
 
     int idx = -1;
 
+    /* cari slot kosong */
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
 
         if (!map->entries[i].valid) {
@@ -40,6 +48,7 @@ int cacheInsert(Map *map, const char *url, const char *content) {
         }
     }
 
+    /* kalau penuh -> eviction */
     if (idx == -1) {
         idx = evictOne(map);
     } else {
@@ -52,7 +61,8 @@ int cacheInsert(Map *map, const char *url, const char *content) {
     map->entries[idx].valid = 1;
 
     map->access_clock++;
-    map->entries[idx].access_order = map->access_clock;
+    map->entries[idx].access_order =
+        map->access_clock;
 
     return SUCCESS;
 }
@@ -65,7 +75,9 @@ char *cacheGet(Map *map, const char *url) {
             strcmp(map->entries[i].url, url) == 0) {
 
             map->access_clock++;
-            map->entries[i].access_order = map->access_clock;
+
+            map->entries[i].access_order =
+                map->access_clock;
 
             return map->entries[i].content;
         }
@@ -82,6 +94,7 @@ int cacheDelete(Map *map, const char *url) {
             strcmp(map->entries[i].url, url) == 0) {
 
             map->entries[i].valid = 0;
+
             map->count--;
 
             return SUCCESS;
@@ -93,30 +106,44 @@ int cacheDelete(Map *map, const char *url) {
 
 int isCached(Map *map, const char *url) {
 
-    return (cacheGet(map, url) != NULL);
+    for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
+
+        if (map->entries[i].valid &&
+            strcmp(map->entries[i].url, url) == 0) {
+
+            return 1;
+        }
+    }
+
+    return 0;
 }
 
 int isMapFull(Map *map) {
 
-    return (map->count == CACHE_MAX_AMOUNT);
+    return (map->count >= CACHE_MAX_AMOUNT);
 }
 
 int evictOne(Map *map) {
 
     int idx = -1;
-    int minAccess = 999999999;
+    int minAccess = INT_MAX;
 
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
 
         if (map->entries[i].valid &&
             map->entries[i].access_order < minAccess) {
 
-            minAccess = map->entries[i].access_order;
+            minAccess =
+                map->entries[i].access_order;
+
             idx = i;
         }
     }
 
-    map->entries[idx].valid = 0;
+    if (idx != -1) {
+
+        map->entries[idx].valid = 0;
+    }
 
     return idx;
 }
@@ -124,9 +151,17 @@ int evictOne(Map *map) {
 void clearMap(Map *map) {
 
     for (int i = 0; i < CACHE_MAX_AMOUNT; i++) {
+
         map->entries[i].valid = 0;
+
+        map->entries[i].access_order = 0;
+
+        map->entries[i].url[0] = '\0';
+
+        map->entries[i].content[0] = '\0';
     }
 
     map->count = 0;
+
     map->access_clock = 0;
 }
