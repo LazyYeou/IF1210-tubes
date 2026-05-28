@@ -1,8 +1,6 @@
-10 10 5 30
-3 1
-TAB1 12 5
-mysteryshack.com gideon-tent.org dipper-journal3.net gravityfallstours.co.id bill-is-watching.xyz wendy-lumberjack.me soos-fixit.io pacifica-rich.com robbie-v-music.band mcgucket-labs.tech blind-eye-society.org mabel-juice.biz
-TAB2 10 10
-waddles-the-pig.pet lazy-susan-diner.com gravity-falls-police.gov blendin-time-travel.time stan-fake-id.net toby-determined-news.press ford-multiverse.edu gremloblin-warning.info pines-family-tree.org gnome-revolution.com
-TAB3 8 1
-duck-tective-fans.club shifter-bunker.co axolotl-whisper.space leeeerooooy-pines.net summerween-jack.com northwest-ghost.org time-baby-cult.xyz gideon-fanbase.id
+10 10 5 20
+2 1
+TAB1 3 2
+ngawi-meme-center.id barbershop-rusdi.com gatotpenjas.sch.id
+TAB2 2 1
+fuad-investment.ngawi siimut-diary.com
