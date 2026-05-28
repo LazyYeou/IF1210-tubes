@@ -4,11 +4,10 @@
 #include "web_engine.h"
 
 /**
- * @brief Memuat ulang seluruh data aplikasi dari folder tertentu.
- * 
- * @param folder Path folder tujuan
- * @param state Pointer ke state aplikasi
- * @return 1 jika sukses, 0 jika folder tidak ditemukan atau gagal muat
+ * @brief Loads the entire application data from a specific folder.
+ * @param folder The target folder path.
+ * @param state Pointer to the application BrowserState.
+ * @return SUCCESS on success, FAILURE if folder not found or load fails.
  */
 int loadFromFolder(const char *folder, BrowserState *state);
 

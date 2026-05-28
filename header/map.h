@@ -4,6 +4,9 @@
 #include "types.h"
 #include "config.h"
 
+/**
+ * @brief A key-value pair entry for a Map.
+ */
 typedef struct {
     char key[MAX_URL_LEN];
     char value[MAX_CONTENT_LEN];
@@ -11,6 +14,9 @@ typedef struct {
     int order;
 } MapEntry;
 
+/**
+ * @brief A map structure storing MapEntry items.
+ */
 typedef struct {
     MapEntry *entries;
     int size;
@@ -19,85 +25,75 @@ typedef struct {
 } Map;
 
 /**
- * @brief Inisialisasi map dengan alokasi dinamis.
- * 
- * @param m 
- * @param capacity
+ * @brief Initializes a map with dynamic allocation.
+ * @param m Pointer to the map.
+ * @param capacity Maximum capacity for the map.
  */
 void mapInit(Map *m, int capacity);
 
 /**
- * @brief Membebaskan memori yang digunakan oleh map.
- * 
- * @param m 
+ * @brief Frees the memory used by a map.
+ * @param m Pointer to the map.
  */
 void mapDeinit(Map *m);
  
 /**
- * @brief Menambahkan pasangan key-value ke dalam map. Jika key sudah ada, nilai akan diperbarui dan urutan disesuaikan. Jika map penuh, entry dengan urutan tertua akan dihapus terlebih dahulu.
- * 
- * @param m 
- * @param key 
- * @param value 
- * @return 1 jika berhasil, 0 jika tidak berhasil.
+ * @brief Adds a key-value pair to the map, replacing older ones if full.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @param value The value string.
+ * @return SUCCESS on success, FAILURE on failure.
  */
 int mapPut(Map *m, const char *key, const char *value);
  
 /**
- * @brief Mendapatkan nilai yang terkait dengan key tertentu. 
- * 
- * @param m 
- * @param key 
- * @return pointer ke nilai jika key ditemukan, NULL jika key tidak ditemukan.
+ * @brief Retrieves a value associated with a specific key.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @return Pointer to the value if found, NULL otherwise.
  */
 char *mapGet(Map *m, const char *key);
  
 /**
- * @brief Menghapus pasangan key-value dari map berdasarkan key.
- * 
- * @param m 
- * @param key 
- * @return 1 jika berhasil, 0 jika key tidak ditemukan.
+ * @brief Removes a key-value pair from the map based on the key.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @return SUCCESS on success, FAILURE if key not found.
  */
 int mapRemove(Map *m, const char *key);
  
 /**
- * @brief Mengecek apakah key tertentu ada dalam map.
- * 
- * @param m 
- * @param key 
- * @return 1 jika key ada, 0 jika tidak.
+ * @brief Checks if a specific key exists in the map.
+ * @param m Pointer to the map.
+ * @param key The key string.
+ * @return SUCCESS if key exists, FAILURE otherwise.
  */
 int mapContains(Map *m, const char *key);
  
 /**
- * @brief Menghapus entry dengan urutan tertua dari map ketika map penuh.
- * 
- * @param m 
+ * @brief Removes the oldest entry from the map when it is full.
+ * @param m Pointer to the map.
  */
 void mapEvict(Map *m);
  
 /**
- * @brief Mendapatkan jumlah pasangan key-value yang saat ini disimpan dalam map.
- * 
- * @param m 
- * @return jumlah pasangan key-value dalam map.
+ * @brief Gets the number of key-value pairs currently stored in the map.
+ * @param m Pointer to the map.
+ * @return Number of entries in the map.
  */
 int mapSize(Map *m);
  
 /**
- * @brief Mengecek apakah map sudah penuh
- * 
- * @param m 
- * @return 1 jika map penuh, 0 jika tidak.
+ * @brief Checks if the map is full.
+ * @param m Pointer to the map.
+ * @return SUCCESS if full, FAILURE otherwise.
  */
 int mapIsFull(Map *m);
  
 /**
- * @brief Mengecek apakah map kosong
- * 
- * @param m 
- * @return 1 jika map kosong, 0 jika tidak.
+ * @brief Checks if the map is empty.
+ * @param m Pointer to the map.
+ * @return SUCCESS if empty, FAILURE otherwise.
  */
 int mapIsEmpty(Map *m);
 

@@ -4,8 +4,7 @@
 #include "config.h"
 
 /**
- * @brief Struktur data untuk menyimpan informasi tentang halaman web.
- * 
+ * @brief Data structure representing a web page.
  */
 typedef struct {
     int id;
@@ -14,8 +13,7 @@ typedef struct {
 } WebPage;
 
 /**
- * @brief Struktur data untuk menyimpan informasi tentang halaman yang tertaut.
- * 
+ * @brief Data structure representing a link between pages.
  */
 typedef struct {
     int id;
@@ -23,6 +21,9 @@ typedef struct {
     int target_id;
 } LinkedPage;
 
+/**
+ * @brief Data structure representing an active download.
+ */
 typedef struct {
     char url[MAX_URL_LEN];
     int total_ticks;

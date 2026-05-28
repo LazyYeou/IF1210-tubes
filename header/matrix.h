@@ -3,6 +3,9 @@
 
 #include "config.h"
 
+/**
+ * @brief Matrix structure to represent a link graph.
+ */
 typedef struct {
     int **data;
     int node_count;     
@@ -10,90 +13,81 @@ typedef struct {
 } Matrix;
 
 /**
- * @brief Inisialisasi matriks dengan alokasi dinamis.
- * 
- * @param m 
- * @param capacity
+ * @brief Initializes a matrix with dynamic allocation.
+ * @param m Pointer to the matrix.
+ * @param capacity Initial capacity for the matrix.
  */
 void matrixInit(Matrix *m, int capacity);
 
 /**
- * @brief Membebaskan memori yang digunakan oleh matriks.
- * 
- * @param m 
+ * @brief Frees the memory used by a matrix.
+ * @param m Pointer to the matrix.
  */
 void matrixDeinit(Matrix *m);
 
 /**
- * @brief Menambahkan edge dari id_src ke id_dst.
- * 
- * @param m 
- * @param id_src 
- * @param id_dst 
- * @return 1 jika berhasil, 0 jika id_src atau id_dst tidak valid.
+ * @brief Adds an edge from id_src to id_dst in the matrix.
+ * @param m Pointer to the matrix.
+ * @param id_src Source node id.
+ * @param id_dst Destination node id.
+ * @return SUCCESS on success, FAILURE if ids are invalid.
  */
 int matrixAddEdge(Matrix *m, int id_src, int id_dst);
 
 /**
- * @brief Menghapus edge dari id_src ke id_dst.
- * 
- * @param m 
- * @param id_src 
- * @param id_dst 
- * @return 1 jika berhasil, 0 jika id_src atau id_dst tidak valid.
+ * @brief Removes an edge from id_src to id_dst in the matrix.
+ * @param m Pointer to the matrix.
+ * @param id_src Source node id.
+ * @param id_dst Destination node id.
+ * @return SUCCESS on success, FAILURE if ids are invalid.
  */
 int matrixRemoveEdge(Matrix *m, int id_src, int id_dst);
 
 /**
- * @brief Menghapus node dengan id tertentu dan semua edge yang terkait.
- * 
- * @param m 
- * @param id 
- * @return 1 jika berhasil, 0 jika id tidak valid.
+ * @brief Removes a node and all its related edges.
+ * @param m Pointer to the matrix.
+ * @param id id of the node to remove.
+ * @return SUCCESS on success, FAILURE if id is invalid.
  */
 int matrixRemoveNode(Matrix *m, int id);
 
 /**
- * @brief Mengecek apakah ada edge dari id_src ke id_dst.
- * 
- * @param m 
- * @param id_src 
- * @param id_dst 
- * @return 1 jika ada edge, 0 jika tidak ada atau id_src/id_dst tidak valid.
+ * @brief Checks if an edge exists from id_src to id_dst.
+ * @param m Pointer to the matrix.
+ * @param id_src Source node id.
+ * @param id_dst Destination node id.
+ * @return SUCCESS if edge exists, FAILURE otherwise.
  */
 int matrixHasEdge(Matrix *m, int id_src, int id_dst);
 
 /**
- * @brief Mendapatkan semua node yang terhubung dari id_src dan menyimpannya dalam array result.
- * 
- * @param m 
- * @param id_src 
- * @param result 
- * @return jumlah node yang terhubung, atau 0 jika id_src tidak valid.
+ * @brief Retrieves all nodes linked from a given source node.
+ * @param m Pointer to the matrix.
+ * @param id_src Source node id.
+ * @param result Array to store the resulting linked node ids.
+ * @return Number of linked nodes found, FAILURE if invalid id.
  */
 int matrixGetLinked(Matrix *m, int id_src, int *result);
 
 /**
- * @brief Mengecek apakah id valid.
- * 
- * @param id 
- * @return 1 jika id valid, 0 jika tidak valid.
+ * @brief Checks if a given id is valid in the matrix limits.
+ * @param m Pointer to the matrix.
+ * @param id Node id to check.
+ * @return SUCCESS if valid, FAILURE otherwise.
  */
 int matrixIsValidId(Matrix *m, int id);
 
 /**
- * @brief Mendapatkan jumlah node yang saat ini ada dalam matriks.
- * 
- * @param m 
- * @return jumlah node dalam matriks.
+ * @brief Gets the number of nodes currently in the matrix.
+ * @param m Pointer to the matrix.
+ * @return Number of nodes.
  */
 int matrixGetNodeCount(Matrix *m);
 
 /**
- * @brief Memperbarui node_count berdasarkan id maksimum yang digunakan dalam matriks.
- * 
- * @param m 
- * @param max_id 
+ * @brief Updates the node_count based on the maximum id used.
+ * @param m Pointer to the matrix.
+ * @param max_id The new max id to update to.
  */
 void matrixUpdateNodeCount(Matrix *m, int max_id);
 
