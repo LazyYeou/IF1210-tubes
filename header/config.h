@@ -7,6 +7,7 @@
 #define DOWNLOAD_MAX_AMOUNT 8
 #define MAX_WEB_PAGES 100
 #define MAX_HISTORY_PER_TAB 100
+#define MAX_BOOKMARK 10
 
 
 #define MAX_URL_LEN 256

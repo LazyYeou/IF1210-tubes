@@ -10,6 +10,7 @@
 #include "../header/download.h"
 #include "../header/search.h"
 #include "../header/advanced_search.h"
+#include "../header/bookmark.h"
 #include "../header/page_management.h"
 #include "../header/input_validation.h"
 #include "../header/save.h"
@@ -19,6 +20,7 @@ void initBrowserState(BrowserState *state) {
     state->db.data = NULL;
     state->graph.data = NULL;
     state->cache.entries = NULL;
+    state->bookmarks.entries = NULL;
     state->tabs.head = NULL;
     state->downloadQueue.items = NULL;
     state->tabCounter = 0;
@@ -28,13 +30,14 @@ void deinitBrowserState(BrowserState *state) {
     setDeinit(&state->db);
     matrixDeinit(&state->graph);
     mapDeinit(&state->cache);
+    mapDeinit(&state->bookmarks);
     tabListDeinit(&state->tabs);
     queueDeinit(&state->downloadQueue);
 }
 
 void loadData(BrowserState *state) {
     printf("[SYSTEM] Loading data from configuration files...\n");
-
+    
     if (parseConfig("config/config.txt", state) == FAILURE) {
         printf("[WARNING] Failed to load config/config.txt. Using default capacity.\n");
         setInit(&state->db, MAX_WEB_PAGES);
@@ -146,22 +149,26 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
     else {
         if (strcmp(cmd, "help") == 0) {
             printf("\n--- MAIN MENU COMMANDS ---\n");
-            printf("lcg               : Show 5 random web pages\n");
-            printf("search <query>    : Search for web pages in database\n");
-            printf("open <url>        : Open a web URL (F03)\n");
-            printf("view_tab_history  : View history of the current tab\n");
-            printf("add_page <url>    : Add a new page to database\n");
-            printf("edit_page <url>   : Edit page content in database\n");
-            printf("delete_page <url> : Remove a page from database\n");
-            printf("download <url>    : Add a URL to download queue\n");
-            printf("tick              : Advance system time (process downloads)\n");
-            printf("newtab            : Create a new tab\n");
-            printf("nexttab           : Switch to the next tab on the right\n");
-            printf("prevtab           : Switch to the previous tab on the left\n");
-            printf("checktab          : Show current tab list status and limits\n");
-            printf("save <folder>/    : Save current state to folder\n");
-            printf("load <folder>/    : Load new data from folder\n");
-            printf("exit              : Quit the simulator\n");
+            printf("lcg                        : Show 5 random web pages\n");
+            printf("search <query>             : Search for web pages in database\n");
+            printf("open <url>                 : Open a web URL (F03)\n");
+            printf("view_tab_history           : View history of the current tab\n");
+            printf("add_page <url>             : Add a new page to database\n");
+            printf("edit_page <url>            : Edit page content in database\n");
+            printf("delete_page <url>          : Remove a page from database\n");
+            printf("download <url>             : Add a URL to download queue\n");
+            printf("tick                       : Advance system time (process downloads)\n");
+            printf("newtab                     : Create a new tab\n");
+            printf("nexttab                    : Switch to the next tab on the right\n");
+            printf("prevtab                    : Switch to the previous tab on the left\n");
+            printf("checktab                   : Show current tab list status and limits\n");
+            printf("add_bookmark <alias> <url> : Add a URL to your bookmarks with an alias\n");
+            printf("view_bookmark              : View all bookmarked websites\n");
+            printf("delete_bookmark <alias>    : Remove a website from your bookmarks\n");
+            printf("open_bookmark <alias>      : Open a bookmarked website using its alias\n");
+            printf("save <folder>/             : Save current state to folder\n");
+            printf("load <folder>/             : Load new data from folder\n");
+            printf("exit                       : Quit the simulator\n");
         }
         else if (strcmp(cmd, "lcg") == 0) {
             printf("\n[LCG] Random Web Recommendations:\n");
@@ -170,6 +177,29 @@ void processCommand(BrowserState *state, char *cmd, char *arg) {
         else if (strcmp(cmd, "search") == 0) {
             if (!arg) { printf("[ERROR] Usage: search <query>\n"); return; }
             advanced_search_pages(&state->db, arg);
+        }
+        else if (strcmp(cmd, "add_bookmark") == 0) {
+            if (!arg) { printf("[ERROR] Usage: add_bookmark <alias> <url>\n"); return; }
+            char *url_arg = strtok(NULL, " \n");
+            if (!url_arg) { printf("[ERROR] Usage: add_bookmark <alias> <url>\n"); return; }
+            add_bookmark(&state->bookmarks, arg, url_arg);
+        }
+        else if (strcmp(cmd, "view_bookmark") == 0) {
+            view_bookmark(&state->bookmarks);
+        }
+        else if (strcmp(cmd, "delete_bookmark") == 0) {
+            if (!arg) { printf("[ERROR] Usage: delete_bookmark <alias>\n"); return; }
+            delete_bookmark(&state->bookmarks, arg);
+        }
+        else if (strcmp(cmd, "open_bookmark") == 0) {
+            if (!arg) { printf("[ERROR] Usage: open_bookmark <alias>\n"); return; }
+            const char *target_url = open_bookmark(&state->bookmarks, arg);
+            if (target_url != NULL) {
+                while (!isStackEmpty(&activeTab->forwardStack)) {
+                    tabForward(activeTab);
+                }
+                openPage(activeTab, target_url, &state->cache, &state->db, &state->graph, true);
+            }
         }
         else if (strcmp(cmd, "open") == 0) {
             if (!arg) { printf("[ERROR] Usage: open <url>\n"); return; }

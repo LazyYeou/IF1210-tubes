@@ -133,6 +133,23 @@ int saveState(const char *folder, BrowserState *state) {
 
         curr = curr->next;
     }
+
+    // bookmark handler
+    int active_bookmarks = 0;
+    for (int i = 0; i < state->bookmarks.capacity; i++) {
+        if (state->bookmarks.entries[i].used) {
+            active_bookmarks++;
+        }
+    }
+    
+    fprintf(f, "%d\n", active_bookmarks);
+
+    for (int i = 0; i < state->bookmarks.capacity; i++) {
+        if (state->bookmarks.entries[i].used) {
+            fprintf(f, "%s %s\n", state->bookmarks.entries[i].key, state->bookmarks.entries[i].value);
+        }
+    }
+
     fclose(f);
 
     return SUCCESS;
