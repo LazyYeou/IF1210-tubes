@@ -18,15 +18,32 @@ int getLCGRange(int range){
 
 void webPageLCG(Set *s){
     if(setIsEmpty(s)){
-        printf("TIDAK ADA WEB TERDAFTAR");
+        printf("No web pages registered\n");
+        return;
     }
 
     int set_size = setSize(s);
 
     if(set_size > 5){
-        for (int i = 0; i < 5; i++){
+        int chosen[5];
+        int count = 0;
+        
+        while(count < 5){
             int web_page_idx = getLCGRange(set_size);
-            printf("- %s\n", s->data[web_page_idx].url);
+            
+            int duplicate = 0;
+            for(int j = 0; j < count; j++){
+                if(chosen[j] == web_page_idx){
+                    duplicate = 1;
+                    break;
+                }
+            }
+            
+            if(!duplicate){
+                chosen[count] = web_page_idx;
+                printf("- %s\n", s->data[web_page_idx].url);
+                count++;
+            }
         }
     }
     else {
