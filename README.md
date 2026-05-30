@@ -31,17 +31,6 @@ NGOWSER (Ngawi Browser) adalah sebuah proyek yang bertujuan untuk mengembangkan 
 | B03 | Advanced Search | Selesai |
 | B04 | Bookmark Manager | Tidak Selesai |
 
-## Pembagian Tugas
-
-| NIM | Nama | Tugas |
-| --- | --- | --- |
-| 13525096 | Muhammad Ridwan Nasir Firdaus | F00 (ADT WebPage dan Set), F01 (Discover), F06 (Tabs), F07 (Back/Forward), F08 (Tabs History), D03 (Save), D04 (Load), D05 (Exit), Parser, Command Handler, Files Integration |
-| 13525064 | Matthew Evan Kurniawan | F00 (ADT list), F03 (Open Page), F09 (Web Graph), D01 (Web Graph), B03 (Advanced Search), B04 (Bookmark Manager), E01 (Format URL), E02 (Numerik) |
-| 13525006 | Muhammad Rafiandhi Suryadinata | FXX |
-| 13525072 | Fahrezy Fitriansyah | FXX |
-| 13525036 | Dylan Frederico Ketaren | FXX |
-
-
 
 
 ## Struktur Folder
